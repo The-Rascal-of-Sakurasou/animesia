@@ -887,3 +887,8 @@ body.viewer-open{overflow:hidden}
  .collection-acrylic-keychain .keychain-frame{height:140px}
  .collection-keychain-favorite{right:2px;top:2px}
 }
+
+/* Keep the collection keychain dimensions independent from the pull-result viewer */
+.collection-acrylic-keychain .keychain-frame{height:158px!important;margin-top:24px!important;padding:5px!important;border-width:5px!important}
+.collection-acrylic-keychain .keychain-art{height:100%!important}
+@media(max-width:620px){.collection-acrylic-keychain .keychain-frame{height:140px!important;margin-top:24px!important}}
