@@ -45,7 +45,7 @@ async function ensureUser(){const {data:{user}}=await supabase.auth.getUser();if
 async function refreshProfile(){if(!currentUser)return;const {data}=await supabase.from("profiles").select("points").eq("id",currentUser.id).maybeSingle();$("#points-balance").textContent=data?.points??0}
 async function refreshCatalogCount(){const {count,error}=await supabase.from("anime_works").select("*",{count:"exact",head:true}).eq("is_active",true);if(error){setStatus("作品データを読み込めません。設定を確認してください。","error");return}$("#catalog-count").textContent=count||0;setStatus((count||0).toLocaleString("ja-JP")+"作品を登録済み · 無料・回数制限なし","success")}
 async function updateOdds(){
- const weights=[["common",30],["uncommon",24],["rare",20],["super_rare",16],["ultra_rare",8],["legendary_rare",5],["mythic_rare",1]];
+ const weights=[["common",30],["uncommon",25],["rare",20],["super_rare",13],["ultra_rare",8],["legendary_rare",3],["mythic_rare",1]];
  let query=supabase.from("anime_works").select("rarity").eq("is_active",true);
  if(selectedPack!=="all")query=query.eq("genre",selectedPack);
  const {data,error}=await query;
