@@ -595,3 +595,128 @@ button:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.25)}
 .machine-globe .capsule-mini-f{left:84px;top:62px;bottom:auto;width:37px;height:37px;background:linear-gradient(145deg,#d8ffe4 0%,#32b765 50%,#0b5a35 100%);transform:rotate(8deg)}
 .machine-globe .capsule-mini-g{right:59px;top:70px;bottom:auto;width:30px;height:30px;background:conic-gradient(#ff4b5c,#ffad36,#fff05c,#4bd879,#39c5f0,#7759e8,#d94bc7,#ff4b5c);transform:rotate(-18deg)}
 .machine-globe .capsule-mini-d:before,.machine-globe .capsule-mini-e:before,.machine-globe .capsule-mini-f:before,.machine-globe .capsule-mini-g:before{height:4px}
+
+
+/* ANIMESIA depth pass: stronger perspective, bevels and layered reflections */
+.gacha-machine{
+ transform-style:preserve-3d;
+ perspective:1100px;
+ filter:drop-shadow(0 28px 24px #17253635);
+}
+.machine-top,.machine-body,.machine-base,.machine-globe,.machine-handle{
+ transform-style:preserve-3d;
+}
+.machine-top{
+ transform:translateZ(18px);
+ box-shadow:inset 0 3px 0 #ffffffb8,inset 0 -7px 10px #26364b66,0 7px 0 #65758a,0 13px 18px #0f172a55;
+}
+.machine-globe{
+ border:7px solid #d9e4f0;
+ background:radial-gradient(ellipse at 27% 13%,#ffffffa8 0 4%,#ffffff38 15%,transparent 40%),linear-gradient(135deg,#ffffff30,#b7d5ed25 45%,#ffffff12);
+ box-shadow:inset 0 9px 16px #fff9,inset -12px -18px 22px #18324a30,0 0 0 3px #71849a,0 8px 0 #526176,0 16px 24px #0f172a55;
+}
+.machine-globe:before{
+ content:"";position:absolute;inset:5px;border-radius:50%;pointer-events:none;z-index:8;
+ border-top:5px solid #ffffffc9;border-left:2px solid #ffffff7a;border-right:3px solid #ffffff44;
+ box-shadow:inset 0 5px 8px #fff7,0 0 0 1px #ffffff6b;
+}
+.machine-globe:after{
+ content:"";position:absolute;left:12%;top:10%;width:22%;height:38%;border-radius:50%;
+ transform:rotate(24deg);pointer-events:none;z-index:9;
+ background:linear-gradient(90deg,#ffffff70,#ffffff08);filter:blur(1px);
+}
+.machine-body{
+ transform:translateZ(12px);
+ box-shadow:inset 0 5px 0 #fff9,inset 0 -9px 14px #17253655,0 9px 0 #5b6a7d,0 17px 24px #0f172a50;
+}
+.machine-base{
+ transform:translateZ(20px) rotateX(-3deg);
+ box-shadow:inset 0 4px 5px #fff,inset 0 -5px 8px #26364b70,0 7px 0 #4c5c72,0 16px 22px #0f172a66;
+}
+.machine-handle{
+ transform:translateZ(30px) rotateY(-12deg);
+}
+.capsule-mini,.capsule-idle,.capsule-flight{
+ transform-style:preserve-3d;
+ border:1px solid #ffffffed;
+ box-shadow:inset 7px 8px 11px #ffffffa8,inset -9px -10px 13px #0007,0 7px 0 #24364a55,0 13px 17px #0f172a65;
+}
+.capsule-mini:after{
+ content:"";position:absolute;left:15%;top:8%;width:28%;height:28%;border-radius:50%;
+ background:radial-gradient(circle,#fff9,transparent 72%);pointer-events:none;
+}
+.capsule-result-scene{
+ perspective:1000px;
+ transform-style:preserve-3d;
+}
+.capsule-tap-target{
+ transform-style:preserve-3d;
+ perspective:900px;
+}
+.capsule-result-shell{
+ transform:rotateY(-13deg) rotateX(8deg) translateZ(18px);
+ transform-style:preserve-3d;
+ transition:transform .65s cubic-bezier(.2,.8,.2,1),filter .5s;
+ filter:drop-shadow(0 16px 12px #10182755);
+}
+.capsule-result-shell:after{
+ content:"";position:absolute;inset:5% 8%;border-radius:50%;
+ background:linear-gradient(115deg,#ffffff8c,transparent 34%,transparent 72%,#ffffff50);
+ transform:translateZ(14px);pointer-events:none;
+}
+.capsule-result.keychain-revealed .capsule-result-shell{
+ transform:translateX(-35px) rotateY(24deg) rotateX(14deg) scale(.84);
+}
+.capsule-result-scene .acrylic-keychain{
+ transform:translateX(18px) rotateY(-18deg) rotateX(5deg) translateZ(42px);
+ transform-style:preserve-3d;
+ transition:transform .7s cubic-bezier(.18,.82,.25,1),filter .7s;
+ filter:drop-shadow(0 24px 18px #0f172a80);
+}
+.capsule-result.keychain-revealed .acrylic-keychain{
+ transform:translateX(0) rotateY(-5deg) rotateX(0) translateZ(65px);
+}
+.keychain-frame{
+ transform:translateZ(18px);
+ box-shadow:inset 0 0 0 1px #ffffffc9,0 0 0 1px var(--frame-shadow),0 5px 0 var(--frame-shadow),0 10px 0 #566477,0 17px 22px #0f172a70;
+}
+.keychain-art{
+ box-shadow:inset 0 0 0 1px #ffffffd9,inset 0 -10px 18px #17253620,0 3px 8px #0f172a45;
+}
+.keychain-ring{transform:translateZ(24px);box-shadow:inset 2px 2px 3px #fff,inset -3px -3px 4px #53657a,0 5px 0 #526176,0 9px 11px #0008}
+.keychain-hole{transform:translateZ(26px)}
+.machine-gag{
+ z-index:30;
+ position:absolute;left:50%;top:40%;
+ transform:translate(-50%,-50%) rotateX(5deg);
+ display:flex;flex-direction:column;align-items:center;gap:7px;
+ min-width:190px;max-width:260px;padding:15px 19px;
+ border:2px solid #ffffffd9;border-radius:14px;
+ color:#172033;text-align:center;
+ background:linear-gradient(145deg,#fff,#e9f2ff 58%,#c9d9ec);
+ box-shadow:inset 0 3px 0 #fff,0 8px 0 #70829a,0 18px 28px #10182780;
+ animation:gag-pop .38s cubic-bezier(.18,.9,.25,1.25) both;
+}
+.machine-gag strong{font-size:17px;font-weight:950;letter-spacing:.04em}
+.machine-gag span{font-size:11px;font-weight:750}
+.machine-gag.gag-audit{background:linear-gradient(145deg,#fff9d9,#f4d986);border-color:#fff2ae}
+.machine-gag.gag-meeting{background:linear-gradient(145deg,#e9fff0,#a8e9bd);border-color:#d4ffe0}
+.machine-gag.gag-reverse{background:linear-gradient(145deg,#e8f5ff,#9bc9f4);border-color:#fff}
+.machine-gag.gag-silence{background:linear-gradient(145deg,#f8f8fa,#cfd4dd);border-color:#fff}
+.machine-gag.gag-inspection{background:linear-gradient(145deg,#fff,#d8d9ff);border-color:#fff}
+@keyframes gag-pop{
+ from{opacity:0;transform:translate(-50%,-38%) scale(.72) rotateX(18deg)}
+ to{opacity:1;transform:translate(-50%,-50%) scale(1) rotateX(5deg)}
+}
+@media(hover:hover){
+ .capsule-result-scene .acrylic-keychain:hover{transform:translateX(0) rotateY(0) rotateX(-4deg) translateZ(72px)}
+ .capsule-result-shell:hover{transform:rotateY(-20deg) rotateX(12deg) translateZ(24px)}
+}
+@media(max-width:620px){
+ .capsule-result.keychain-revealed .capsule-result-shell{transform:translateX(-20px) rotateY(20deg) rotateX(12deg) scale(.8)}
+ .capsule-result-scene .acrylic-keychain{transform:translateX(10px) rotateY(-14deg) translateZ(30px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .machine-gag{animation:none}
+ .capsule-result-shell,.capsule-result-scene .acrylic-keychain{transition:none}
+}
