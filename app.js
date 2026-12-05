@@ -68,6 +68,19 @@ function updateOdds(){const host=$(".odds-list");if(host)host.querySelectorAll("
 function animateMachine(kind="shake"){return new Promise(resolve=>{const machine=$(".gacha-machine");if(!machine){resolve();return}machine.classList.remove("machine-shaking","machine-turning");void machine.offsetWidth;if(!settings.fx){resolve();return}machine.classList.add(kind==="turn"?"machine-turning":"machine-shaking");setTimeout(()=>{machine.classList.remove("machine-shaking","machine-turning");resolve()},kind==="turn"?560:430)})}
 async function revealCapsule(rarity){const capsule=$("#capsule-display");if(!capsule)return;capsule.className="capsule capsule-"+rarity+" capsule-revealing";capsule.querySelector(".capsule-inner").textContent="✦";playTone("drop");await wait(settings.fx?420:0);capsule.classList.remove("capsule-revealing");playTone(["super_rare","ultra_rare","legendary_rare","mythic_rare"].includes(rarity)?"rare":"pop")}
 async function ejectCapsule(rarity){if(!settings.fx){playTone("drop");return}const machine=$(".gacha-machine");if(!machine)return;const display=$("#capsule-display");const flight=document.createElement("div");flight.className="capsule capsule-"+rarity+" capsule-flight";flight.setAttribute("aria-hidden","true");flight.innerHTML='<span class="capsule-top"></span><span class="capsule-bottom"></span><span class="capsule-seam"></span><span class="capsule-gloss"></span><span class="capsule-inner">✦</span>';if(display)display.style.opacity="0";machine.append(flight);playTone("drop");await wait(760);flight.remove();if(display){display.className="capsule capsule-idle";display.querySelector(".capsule-inner").textContent="?";display.style.opacity=""}}
+
+async function maybeMachineGag(){
+ const machine=$(".gacha-machine");if(!machine||!settings.fx||Math.random()>.035)return;
+ const roll=Math.random();const gag=document.createElement("div");gag.className="machine-gag";
+ if(roll<.013){
+  gag.classList.add("gag-sneeze");gag.innerHTML='<strong>へくしっ！</strong><span>マシンがくしゃみをした</span>';machine.append(gag);machine.classList.add("machine-sneeze");playTone("tap");setStatus("マシンがくしゃみ！カプセルは無事でした。","success");await wait(780);machine.classList.remove("machine-sneeze");
+ }else if(roll<.026){
+  gag.classList.add("gag-jam");gag.innerHTML='<strong>渋滞中</strong><span>カプセルたちが出口で会議しています</span><i>●</i><i>●</i><i>●</i>';machine.append(gag);playTone("tap");setStatus("カプセル渋滞発生。議題は「誰が先に出るか」。","success");await wait(920);
+ }else{
+  gag.classList.add("gag-confetti");gag.innerHTML='<strong>超・大当たり！！</strong><span>……演出担当のフライングでした。</span><div class="gag-confetti-bits"></div>';machine.append(gag);playTone("rare");setStatus("派手な演出が先走りました。抽選結果は変わりません。","success");await wait(850);
+ }
+ gag.remove();
+}
 function renderCapsuleResult(item){
  const result=document.createElement("article");result.className="capsule-result rarity-"+item.rarity;
  const scene=document.createElement("div");scene.className="capsule-result-scene";
@@ -133,7 +146,7 @@ async function draw(count){
  busy=true;$("#draw-one").disabled=true;$("#draw-ten").disabled=true;$("#results").replaceChildren();
  try{playTone("pack");setStatus("カプセルマシンが妙に張り切っています…");let dupes=0,earned=0;
   for(let i=0;i<count;i++){
-   const work=chooseWork(pool);playTone("shake");await animateMachine("turn");await revealCapsule(work.rarity);await ejectCapsule(work.rarity);
+   const work=chooseWork(pool);playTone("shake");await animateMachine("turn");await revealCapsule(work.rarity);await ejectCapsule(work.rarity);await maybeMachineGag();
    const id=String(work.id),existing=game.collection[id],duplicate=!!existing,reward=duplicate?(duplicateRewards[work.rarity]||0):0;
    game.pulls++;if(duplicate){existing.copies++;existing.last_obtained_at=new Date().toISOString();dupes++}else{game.collection[id]={copies:1,first_obtained_at:new Date().toISOString(),last_obtained_at:new Date().toISOString()}}
    if(reward){game.points+=reward;earned+=reward}
