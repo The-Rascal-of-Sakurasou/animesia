@@ -215,3 +215,35 @@ button:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.25)}
 .keychain-instruction{font-size:10px!important;color:#8a8f99!important}
 @media(max-width:620px){.capsule-result{flex-wrap:wrap;gap:12px}.capsule-tap-target{min-width:100px}.acrylic-keychain{flex-basis:118px;width:118px;height:158px}.keychain-frame{height:125px}.capsule-result-info{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){.capsule-result.keychain-revealed .capsule-result-shell{animation:none}.acrylic-keychain{transition:none;transform:none}.keychain-revealed .acrylic-keychain{opacity:1}}
+
+/* Deeper 3D acrylic merchandise finish */
+.capsule-result{perspective:1100px;perspective-origin:48% 45%}
+.capsule-tap-target{perspective:700px;transform-style:preserve-3d}
+.capsule-result-shell{transform:translateZ(18px) rotateX(-9deg) rotateY(13deg);box-shadow:inset -13px -15px 22px #0005,inset 9px 10px 18px #ffffffb8,0 17px 20px #17253640}
+.capsule-result-shell .capsule-top{background:linear-gradient(145deg,var(--cap-light),var(--cap) 48%,var(--cap-dark));box-shadow:inset 5px 7px 12px #ffffffa8,inset -8px -10px 13px #0005,0 3px 5px #0003}
+.capsule-result-shell .capsule-bottom{background:linear-gradient(35deg,var(--cap-dark),var(--cap) 55%,var(--cap-light));box-shadow:inset 5px 7px 12px #ffffff70,inset -8px -10px 13px #0006,0 4px 7px #0004}
+.capsule-result-shell .capsule-gloss{background:radial-gradient(ellipse at 22% 12%,#fff 0 2%,#ffffffa8 5%,transparent 30%),linear-gradient(115deg,#ffffff55,transparent 38%,#00000020 78%,#ffffff38)}
+.capsule-result-shell .capsule-seam{height:7px;top:47%;background:linear-gradient(180deg,#fff,#8995a3 32%,#e9eef4 58%,#657180);box-shadow:0 2px 4px #0008}
+.acrylic-keychain{perspective:900px;transform-style:preserve-3d;filter:drop-shadow(0 16px 9px #17253638)}
+.keychain-revealed .acrylic-keychain{transform:translateY(0) rotateX(7deg) rotateY(-13deg) rotateZ(-2deg) scale(1);animation:keychainLand3d .7s cubic-bezier(.18,.82,.2,1) both}
+@keyframes keychainLand3d{0%{opacity:0;transform:translateY(35px) rotateX(-38deg) rotateY(32deg) rotateZ(12deg) scale(.55)}62%{opacity:1;transform:translateY(-5px) rotateX(12deg) rotateY(-18deg) rotateZ(-4deg) scale(1.06)}100%{opacity:1;transform:translateY(0) rotateX(7deg) rotateY(-13deg) rotateZ(-2deg) scale(1)}}
+.keychain-frame{isolation:isolate;overflow:visible;border-radius:10px;transform:translateZ(9px);background:linear-gradient(145deg,#ffffffef,#d9e0e9 35%,#ffffffb8 58%,#9ba8b8 100%);box-shadow:inset 2px 2px 3px #fff,inset -3px -4px 6px #52617465,0 0 0 1px var(--frame-shadow),0 3px 0 #657184,0 6px 0 #465365,0 10px 16px #17253640}
+.keychain-frame:before{content:"";position:absolute;inset:-5px;border-radius:13px;border:2px solid #ffffffb8;box-shadow:inset 0 0 5px #fff,0 0 0 1px #00000018;pointer-events:none;z-index:3}
+.keychain-frame:after{z-index:2;border-radius:4px;background:linear-gradient(118deg,#ffffffc9 0%,#ffffff50 12%,transparent 30%,transparent 65%,#ffffff6b 82%,#ffffff16 100%),linear-gradient(0deg,#0000000c,transparent 25%)}
+.keychain-art{position:relative;transform:translateZ(2px);box-shadow:inset 0 0 0 1px #00000016,0 1px 3px #0002}
+.keychain-art img{transform:scale(1.025);filter:saturate(1.04) contrast(1.02)}
+.keychain-title{bottom:5px;left:5px;right:5px;padding:5px 4px;background:linear-gradient(180deg,#101827c9,#050912ed);box-shadow:0 -2px 7px #0004;letter-spacing:.1px}
+.keychain-ring{width:25px;height:25px;border-width:5px;transform:translateX(-50%) translateZ(8px);box-shadow:inset 2px 2px 3px #fff, inset -2px -2px 3px #66717e,0 3px 4px #0005,0 0 0 1px #788391}
+.keychain-hole{top:20px;box-shadow:inset 0 2px 3px #0004,0 1px 1px #fff;z-index:4}
+.acrylic-keychain:before{content:"";position:absolute;left:calc(50% - 3px);top:21px;width:6px;height:14px;background:linear-gradient(90deg,#66717d,#fff 35%,#aab4c0 70%,#596574);border-radius:2px;box-shadow:0 2px 3px #0003;z-index:0}
+.acrylic-keychain.rarity-common .keychain-frame{box-shadow:inset 2px 2px 3px #fff,inset -3px -4px 6px #64748b55,0 0 0 1px #c4cbd4,0 3px 0 #c2cad4,0 6px 0 #aeb8c5,0 10px 16px #17253640}
+.acrylic-keychain.rarity-uncommon .keychain-frame{box-shadow:inset 2px 2px 3px #d9ffe6,inset -3px -4px 6px #075b4266,0 0 0 1px #126b38,0 3px 0 #17844b,0 6px 0 #0c6639,0 10px 16px #17253640}
+.acrylic-keychain.rarity-rare .keychain-frame{box-shadow:inset 2px 2px 3px #d8f5ff,inset -3px -4px 6px #073b9b66,0 0 0 1px #15579c,0 3px 0 #1c70b8,0 6px 0 #104e8c,0 10px 16px #17253640}
+.acrylic-keychain.rarity-super_rare .keychain-frame{box-shadow:inset 2px 2px 3px #ffdadd,inset -3px -4px 6px #9c152466,0 0 0 1px #9c1524,0 3px 0 #c92336,0 6px 0 #941b2a,0 10px 16px #17253640}
+.acrylic-keychain.rarity-ultra_rare .keychain-frame{box-shadow:inset 2px 2px 3px #f0ddff,inset -3px -4px 6px #4b1a9b66,0 0 0 1px #4b1a9b,0 3px 0 #7133c2,0 6px 0 #4c2390,0 10px 16px #17253640}
+.acrylic-keychain.rarity-legendary_rare .keychain-frame{box-shadow:inset 2px 2px 3px #fff0b7,inset -3px -4px 6px #91630b66,0 0 0 1px #91630b,0 3px 0 #c39119,0 6px 0 #90620b,0 10px 16px #17253640}
+.acrylic-keychain.rarity-mythic_rare .keychain-frame{box-shadow:0 0 0 1px #a94fd1,0 3px 0 #9c48bd,0 6px 0 #6b2b86,0 10px 18px #17253655}
+.capsule-result.keychain-revealed .capsule-result-shell{animation:capsuleTapPop .42s cubic-bezier(.2,.8,.2,1)}
+@media(hover:hover){.capsule-tap-target:hover .capsule-result-shell{transform:translateZ(28px) rotateX(-13deg) rotateY(19deg) scale(1.045);transition:transform .2s ease}.keychain-revealed .acrylic-keychain:hover{transform:translateY(-3px) rotateX(2deg) rotateY(-5deg) scale(1.025)}}
+@media(max-width:620px){.keychain-revealed .acrylic-keychain{transform:translateY(0) rotateX(5deg) rotateY(-8deg) scale(.96)}}
+@media(prefers-reduced-motion:reduce){.keychain-revealed .acrylic-keychain{animation:none;transform:none}.capsule-result-shell{transform:none}}
