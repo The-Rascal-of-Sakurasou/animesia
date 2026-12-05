@@ -145,7 +145,7 @@ async function revealCapsule(rarity){const capsule=$("#capsule-display");if(!cap
 async function ejectCapsule(rarity){if(!settings.fx){playTone("drop");return}const machine=$(".gacha-machine");if(!machine)return;const display=$("#capsule-display");const flight=document.createElement("div");flight.className="capsule capsule-"+rarity+" capsule-flight";flight.setAttribute("aria-hidden","true");flight.innerHTML='<span class="capsule-top"></span><span class="capsule-bottom"></span><span class="capsule-seam"></span><span class="capsule-gloss"></span><span class="capsule-inner">✦</span>';if(display)display.style.opacity="0";machine.append(flight);playTone("drop");await wait(760);flight.remove();if(display){display.className="capsule capsule-idle";display.querySelector(".capsule-inner").textContent="?";display.style.opacity=""}}
 
 async function maybeMachineGag(){
- const machine=$(".gacha-machine");if(!machine||!settings.fx||Math.random()>.085)return;
+ const machine=$(".gacha-machine");if(!machine||!settings.fx||Math.random()>.12)return;
  const roll=Math.random(),gag=document.createElement("div");gag.className="machine-gag";
  const bits=[
   {limit:.012,cls:"gag-sneeze",title:"へくしっ！",line:"マシンがくしゃみをした",status:"マシンがくしゃみ！カプセルは無事でした。",wait:780},
@@ -153,20 +153,20 @@ async function maybeMachineGag(){
   {limit:.036,cls:"gag-confetti",title:"超・大当たり！！",line:"……演出担当のフライングでした。",status:"派手な演出が先走りました。抽選結果は変わりません。",wait:850},
   {limit:.048,cls:"gag-audit",title:"抜き打ち検品",line:"カプセル「中身は秘密です」",status:"検品担当がカプセルに言い負かされました。",wait:820},
   {limit:.060,cls:"gag-meeting",title:"緊急スタッフ会議",line:"議題：今日も回される件について",status:"マシン内部で労使交渉が始まりました。",wait:1050},
-  {limit:.071,cls:"gag-reverse",title:"逆回転！？",line:"マシン「今のはリハーサルです」",status:"ハンドルが一瞬だけ反省しました。抽選結果は通常どおりです。",wait:780},
-  {limit:.079,cls:"gag-silence",title:"…………",line:"カプセルたちは目をそらしている",status:"マシンと気まずい沈黙が流れました。",wait:1000},
-  {limit:1,cls:"gag-inspection",title:"店員が確認中",line:"店員「その演出、昨日も見ました」",status:"店員から演出の使い回しを指摘されました。",wait:900}
+  {limit:.072,cls:"gag-reverse",title:"逆回転！？",line:"マシン「今のはリハーサルです」",status:"ハンドルが一瞬だけ反省しました。抽選結果は通常どおりです。",wait:780},
+  {limit:.084,cls:"gag-silence",title:"…………",line:"カプセルたちは目をそらしている",status:"マシンと気まずい沈黙が流れました。",wait:1000},
+  {limit:.096,cls:"gag-inspection",title:"店員が確認中",line:"店員「その演出、昨日も見ました」",status:"店員から演出の使い回しを指摘されました。",wait:900},
+  {limit:.108,cls:"gag-overtime",title:"残業のお知らせ",line:"マシン「定時とは……？」",status:"マシンが勤務時間について考え始めました。",wait:950},
+  {limit:.12,cls:"gag-coupon",title:"謎のクーポン",line:"割引率：0%。いつも無料です。",status:"クーポンを発見。でも最初から無料でした。",wait:850}
  ];
- const data=bits.find(x=>roll<x.limit)||bits[bits.length-1];
- gag.classList.add(data.cls);
- const strong=document.createElement("strong"),span=document.createElement("span");
- strong.textContent=data.title;span.textContent=data.line;gag.append(strong,span);machine.append(gag);
+ const data=bits.find(x=>roll<x.limit)||bits[bits.length-1];gag.classList.add(data.cls);
+ const strong=document.createElement("strong"),span=document.createElement("span");strong.textContent=data.title;span.textContent=data.line;gag.append(strong,span);machine.append(gag);
  playTone(data.cls==="gag-confetti"?"rare":"tap");setStatus(data.status,"success");
  if(data.cls==="gag-sneeze")machine.classList.add("machine-sneeze");
  await wait(data.wait);machine.classList.remove("machine-sneeze");gag.remove();
 }
 function renderCapsuleResult(item){
- const result=document.createElement("article");result.className="capsule-result rarity-"+item.rarity;
+ const result=document.createElement("article");result.className="capsule-result rarity-"+item.rarity;result.classList.add("result-"+item.rarity);
  const scene=document.createElement("div");scene.className="capsule-result-scene";
  const capsuleButton=document.createElement("button");capsuleButton.type="button";capsuleButton.className="capsule-tap-target";capsuleButton.setAttribute("aria-label",item.title_ja+"のカプセルを開ける");
  const shell=document.createElement("div");shell.className="capsule-result-shell capsule-"+item.rarity;
@@ -219,7 +219,7 @@ function renderCapsuleResult(item){
  const tier=document.createElement("span");tier.className="capsule-result-rarity";tier.textContent=rarityNames[item.rarity]||item.rarity;
  const title=document.createElement("h3");title.textContent=item.title_ja;
  const sub=document.createElement("p");sub.textContent=item.is_duplicate?"重複 · "+(item.copies||"")+"枚目 / +"+(item.points_awarded||0)+" pt":"NEW · コレクションに追加";
- info.append(tier,title,sub);
+ info.append(tier,title,sub);const quip=document.createElement("p");quip.className="capsule-result-quip";quip.textContent=pickResultQuip(item);info.append(quip);
  const tapNote=document.createElement("p");tapNote.className="keychain-instruction";tapNote.textContent="カプセルをタップするとアクリルキーホルダーが出現";
  info.append(tapNote);
  info.append(controls);
@@ -329,7 +329,7 @@ async function draw(count){
    const id=String(work.id),existing=game.collection[id],duplicate=!!existing,reward=duplicate?(duplicateRewards[work.rarity]||0):0;
    game.pulls++;if(duplicate){existing.copies++;existing.last_obtained_at=new Date().toISOString();dupes++}else{game.collection[id]={copies:1,first_obtained_at:new Date().toISOString(),last_obtained_at:new Date().toISOString()}}
    if(reward){game.points+=reward;earned+=reward}
-   const resultItem={...work,work_id:work.id,is_duplicate:duplicate,copies:game.collection[id].copies,points_awarded:reward};
+   const resultItem={...work,work_id:work.id,is_duplicate:duplicate,copies:game.collection[id].copies,points_awarded:reward};updateMachineVoice(work,duplicate);
    game.history.unshift({work_id:work.id,rarity:work.rarity,is_duplicate:duplicate,points_awarded:reward,at:new Date().toISOString()});if(game.history.length>500)game.history.length=500;
    const capsuleResult=renderCapsuleResult(resultItem);$("#results").append(capsuleResult);
    if(settings.fx){await wait(160);capsuleResult.classList.add("result-arrive");await wait(260)}
@@ -340,6 +340,7 @@ async function draw(count){
  }catch(error){console.error("ANIMESIA draw error:",error);setStatus("抽選エラー: "+(error?.message||String(error)),"error")}
  finally{busy=false;$("#draw-one").disabled=machineBroken||!catalog.length;$("#draw-ten").disabled=machineBroken||!catalog.length}
 }
+$("#machine-voice-next")?.addEventListener("click",()=>{const current=$("#machine-voice-text")?.textContent;let next=machineQuotes[Math.floor(Math.random()*machineQuotes.length)];if(next===current)next=machineQuotes[(machineQuotes.indexOf(next)+1)%machineQuotes.length];setMachineVoice(next);playTone("tap")});
 $("#draw-one").addEventListener("click",()=>draw(1));$("#draw-ten").addEventListener("click",()=>draw(10));
 $("#machine-handle").addEventListener("click",()=>{if(!busy&&!machineBroken&&!machineLocked)void draw(1)});
 $("#shake-machine").addEventListener("click",async()=>{if(busy||machineBroken||machineLocked)return;if(registerShake())return;playTone("shake");await animateMachine("shake");playTone("shake");setStatus(shakeTimestamps.length>=3?"あと1回振るとマシンが壊れるかもしれません。":"画面内でカプセルを振っています。振りすぎ注意。",shakeTimestamps.length>=3?"error":"")});
@@ -370,8 +371,8 @@ $(".machine-globe")?.addEventListener("click",event=>{
  if(!event.target.closest(".capsule-mini"))return;
  secretMiniCount++;
  playTone("tap");
- const messages=["ミニカプセルを発見！中身は……小さなカプセル。","カプセルの中にカプセル。無限ループ？","これは展示用サンプルです。たぶん。"];
- setStatus(messages[(secretMiniCount-1)%messages.length],"success");
+ const messages=["ミニカプセルを発見！中身は……小さなカプセル。","カプセルの中にカプセル。無限ループ？","これは展示用サンプルです。たぶん。","カプセル「見なかったことにしてください。」","ミニカプセル「ここは関係者以外立入禁止です。」"];
+ if(secretMiniCount%7===0){playTone("rare");setStatus("隠しイベント：ミニカプセル会議が開かれました。議題は「なぜ私たちは小さいのか」。","success");const globe=$(".machine-globe");globe?.classList.add("mini-meeting");setTimeout(()=>globe?.classList.remove("mini-meeting"),1800)}else setStatus(messages[(secretMiniCount-1)%messages.length],"success");
 });
 
 $("#clear-results").addEventListener("click",()=>{$("#results").innerHTML='<div class="empty-panel">ガチャを引くと、ここにカードが表示されます。</div>';playTone("tap")});
@@ -383,10 +384,25 @@ function renderCollection(){
 }
 $("#collection-filter").addEventListener("change",renderCollection);$("#rarity-filter").addEventListener("change",renderCollection);$("#collection-search").addEventListener("input",renderCollection);
 function renderAchievements(){
- const grid=$("#achievement-grid");grid.replaceChildren();const pulls=game.pulls,unique=collectionRows.length,hasMythic=collectionRows.some(x=>x.rarity==="mythic_rare");
- const list=[{name:"はじめての1枚",desc:"ガチャを1回引く",icon:"✦",done:pulls>=1,progress:pulls>=1?"達成":"未達成"},{name:"コレクター入門",desc:"5作品を集める",icon:"▣",done:unique>=5,progress:Math.min(unique,5)+"/5"},{name:"コレクター",desc:"10作品を集める",icon:"▤",done:unique>=10,progress:Math.min(unique,10)+"/10"},{name:"コレクション好き",desc:"25作品を集める",icon:"▦",done:unique>=25,progress:Math.min(unique,25)+"/25"},{name:"ガチャ好き",desc:"累計50回引く",icon:"↻",done:pulls>=50,progress:Math.min(pulls,50)+"/50"},{name:"ミシックとの出会い",desc:"ミシックレアを獲得する",icon:"✧",done:hasMythic,progress:hasMythic?"達成":"未達成"}];
+ const grid=$("#achievement-grid");grid.replaceChildren();
+ const pulls=game.pulls,unique=collectionRows.length,rarities=new Set(collectionRows.map(x=>x.rarity));
+ const duplicates=Object.values(game.collection).reduce((sum,x)=>sum+Math.max(0,(Number(x.copies)||1)-1),0);
+ const favCount=collectionRows.filter(x=>favorites.has(String(x.work_id))).length,half=Math.max(1,Math.ceil(catalog.length/2));
+ const list=[
+  {name:"はじめての1枚",desc:"ガチャを1回引く",icon:"✦",goal:1,value:pulls,done:pulls>=1},
+  {name:"コレクター入門",desc:"5作品を集める",icon:"▣",goal:5,value:unique,done:unique>=5},
+  {name:"コレクター",desc:"10作品を集める",icon:"▤",goal:10,value:unique,done:unique>=10},
+  {name:"図鑑の半分",desc:"現在の登録作品の半分を集める",icon:"◈",goal:half,value:unique,done:unique>=half},
+  {name:"ガチャ常連",desc:"累計50回まわす",icon:"↻",goal:50,value:pulls,done:pulls>=50},
+  {name:"マシンと顔なじみ",desc:"累計100回まわす",icon:"⚙",goal:100,value:pulls,done:pulls>=100},
+  {name:"重複も立派な収穫",desc:"重複カードを10回ポイントに変える",icon:"＋",goal:10,value:duplicates,done:duplicates>=10},
+  {name:"推し棚づくり",desc:"お気に入りを3作品登録する",icon:"♥",goal:3,value:favCount,done:favCount>=3},
+  {name:"七色コレクター",desc:"7種類すべてのレアリティを集める",icon:"★",goal:7,value:rarities.size,done:rarities.size===7},
+  {name:"ミシックとの出会い",desc:"ミシックレアを獲得する",icon:"✧",goal:1,value:rarities.has("mythic_rare")?1:0,done:rarities.has("mythic_rare")},
+  {name:"マシンの理解者",desc:"ミニカプセルを7回タップする",icon:"◎",goal:7,value:secretMiniCount%7,done:secretMiniCount>=7}
+ ];
  const unlocked=list.filter(x=>x.done).length;$("#achievement-unlocked").textContent=unlocked;$("#achievement-total").textContent=list.length;
- list.forEach(a=>{const card=document.createElement("article");card.className="achievement-card"+(a.done?" unlocked":"");const icon=document.createElement("div");icon.className="achievement-icon";icon.textContent=a.icon;const text=document.createElement("div");const h=document.createElement("h3");h.textContent=a.name;const p=document.createElement("p");p.textContent=a.desc;text.append(h,p);const state=document.createElement("span");state.className="achievement-state";state.textContent=a.progress;card.append(icon,text,state);grid.append(card)});
+ list.forEach(a=>{const card=document.createElement("article");card.className="achievement-card"+(a.done?" unlocked":"");const icon=document.createElement("div");icon.className="achievement-icon";icon.textContent=a.icon;const text=document.createElement("div"),h=document.createElement("h3"),p=document.createElement("p");h.textContent=a.name;p.textContent=a.desc;text.append(h,p);const state=document.createElement("span");state.className="achievement-state";state.textContent=a.done?"達成":Math.min(a.value,a.goal)+"/"+a.goal;card.append(icon,text,state);grid.append(card)});
 }
 function exportSave(){const payload={format:"ANIMESIA_SAVE",version:2,exported_at:new Date().toISOString(),game,favorites:[...favorites],settings};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="animesia-save.json";a.click();URL.revokeObjectURL(url);setStatus("バックアップファイルを作成しました。","success")}
 function importSave(file){const reader=new FileReader();reader.onload=()=>{try{const payload=JSON.parse(reader.result);if(payload.format!=="ANIMESIA_SAVE"||!payload.game||!payload.game.collection)throw new Error("ANIMESIAのバックアップファイルではありません。");if(!confirm("現在の図鑑・ポイントをバックアップの内容に置き換えます。よろしいですか？"))return;game={points:Number(payload.game.points)||0,pulls:Number(payload.game.pulls)||0,collection:payload.game.collection,history:Array.isArray(payload.game.history)?payload.game.history:[]};favorites=new Set(Array.isArray(payload.favorites)?payload.favorites:[]);settings={sound:true,fx:true,scroll:true,...(payload.settings||{})};saveGame();localStorage.setItem(favoriteKey,JSON.stringify([...favorites]));saveSettings();syncCollection();$("#sound-toggle").checked=settings.sound;$("#sound-quick-toggle").textContent=settings.sound?"🔊":"🔇";$("#fx-toggle").checked=settings.fx;$("#scroll-toggle").checked=settings.scroll;setStatus("バックアップを読み込みました。","success")}catch(e){setStatus(e.message||"バックアップを読み込めませんでした。","error")}};reader.readAsText(file)}
