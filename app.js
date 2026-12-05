@@ -430,11 +430,32 @@ $(".machine-globe")?.addEventListener("click",event=>{
 });
 
 $("#clear-results").addEventListener("click",()=>{$("#results").innerHTML='<div class="empty-panel">ガチャを引くと、ここにカードが表示されます。</div>';playTone("tap")});
-function renderShowcase(){const grid=$("#showcase-grid");grid.replaceChildren();const items=collectionRows.filter(x=>favorites.has(String(x.work_id))).slice(0,8);if(!items.length){grid.innerHTML='<div class="empty-panel">お気に入りにした作品がここに並びます。</div>';return}items.forEach(item=>grid.append(renderCard(item,{showFavorite:true})))}
+function renderCollectionKeychain(item){
+ const id=String(item.work_id??item.id),fav=favorites.has(id);
+ const wrap=document.createElement("article");wrap.className="collection-keychain-item";wrap.dataset.workId=id;
+ const keychain=document.createElement("div");keychain.className="acrylic-keychain collection-acrylic-keychain rarity-"+item.rarity;
+ keychain.setAttribute("role","button");keychain.tabIndex=0;keychain.setAttribute("aria-label",item.title_ja+"のアクリルキーホルダーを拡大表示");
+ const ring=document.createElement("span");ring.className="keychain-ring";ring.setAttribute("aria-hidden","true");
+ const hole=document.createElement("span");hole.className="keychain-hole";hole.setAttribute("aria-hidden","true");
+ const frame=document.createElement("div");frame.className="keychain-frame";
+ const art=document.createElement("div");art.className="keychain-art";
+ if(item.image_url){const img=document.createElement("img");img.src=item.image_url;img.alt=item.title_ja+"のキービジュアル";img.loading="lazy";img.onerror=()=>{img.remove();art.classList.add("no-image")};art.append(img)}
+ else{art.classList.add("no-image");const status=document.createElement("span");status.className="keychain-art-status";status.textContent="画像を取得中…";art.append(status)}
+ const title=document.createElement("span");title.className="keychain-title";title.textContent=item.title_ja;
+ frame.append(art,title);keychain.append(ring,hole,frame);
+ const favorite=document.createElement("button");favorite.type="button";favorite.className="collection-keychain-favorite"+(fav?" is-favorite":"");favorite.textContent=fav?"♥":"♡";favorite.setAttribute("aria-label",fav?"お気に入りを解除":"お気に入りに登録");
+ favorite.addEventListener("click",e=>{e.stopPropagation();toggleFavorite(id);playTone("favorite")});
+ const open=()=>openKeychainViewer(keychain,item);
+ keychain.addEventListener("click",open);keychain.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}});
+ wrap.append(keychain,favorite);
+ if(!item.image_url)fillKeychainArtwork(item,art);
+ return wrap;
+}
+function renderShowcase(){const grid=$("#showcase-grid");grid.replaceChildren();const items=collectionRows.filter(x=>favorites.has(String(x.work_id))).slice(0,8);if(!items.length){grid.innerHTML='<div class="empty-panel">お気に入りにした作品がここに並びます。</div>';return}items.forEach(item=>grid.append(renderCollectionKeychain(item)))}
 function renderCollection(){
  const grid=$("#collection-grid");if(!grid)return;grid.replaceChildren();let items=[...collectionRows];const filter=$("#collection-filter").value,rarity=$("#rarity-filter").value,term=$("#collection-search").value.trim().toLocaleLowerCase();
  if(filter==="favorites")items=items.filter(x=>favorites.has(String(x.work_id)));if(filter==="new")items=items.filter(x=>Date.now()-new Date(x.last_obtained_at||0).getTime()<86400000);if(rarity!=="all")items=items.filter(x=>x.rarity===rarity);if(term)items=items.filter(x=>(x.title_ja||"").toLocaleLowerCase().includes(term)||(x.title_en||"").toLocaleLowerCase().includes(term));
- if(!items.length){grid.innerHTML='<div class="empty-panel">条件に合うカードはまだありません。</div>';return}items.forEach(item=>grid.append(renderCard(item,{showFavorite:true})));
+ if(!items.length){grid.innerHTML='<div class="empty-panel">条件に合うキーホルダーはまだありません。</div>';return}items.forEach(item=>grid.append(renderCollectionKeychain(item)));
 }
 $("#collection-filter").addEventListener("change",renderCollection);$("#rarity-filter").addEventListener("change",renderCollection);$("#collection-search").addEventListener("input",renderCollection);
 function renderAchievements(){
