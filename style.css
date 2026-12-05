@@ -295,3 +295,20 @@ button:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.25)}
 .machine-globe .capsule-mini{cursor:pointer;transition:transform .2s}
 .machine-globe .capsule-mini:hover{transform:scale(1.35) rotate(20deg)}
 @media(prefers-reduced-motion:reduce){.machine-theft-shake,.theft-capsule-prop,.police-lights i,.police-overlay,.staff-watching:after{animation:none!important}}
+
+
+/* Short, harmless machine comedy events */
+.machine-sneeze{animation:machineSneeze .16s ease-in-out 4}
+@keyframes machineSneeze{0%,100%{transform:translateX(0) rotate(0)}35%{transform:translateX(-4px) rotate(-1deg)}70%{transform:translateX(4px) rotate(1deg)}}
+.machine-gag{position:absolute;z-index:45;left:50%;top:45%;width:min(240px,88%);transform:translate(-50%,-50%);padding:12px 14px;border:2px solid #d7e0eb;border-radius:14px;background:#fff;box-shadow:0 12px 28px #0003;color:#1d2939;text-align:center;animation:gagPop .22s cubic-bezier(.2,.8,.2,1) both;pointer-events:none}
+.machine-gag strong{display:block;font-size:20px;font-weight:1000}
+.machine-gag span{display:block;margin-top:4px;font-size:10px;color:#667085}
+.machine-gag.gag-sneeze{background:#fffdf4;border-color:#f3d68a}
+.machine-gag.gag-jam{background:#f4f9ff;border-color:#9fc7f1}
+.gag-jam i{display:inline-block;margin:8px 4px 0;width:14px;height:14px;border-radius:50%;background:linear-gradient(145deg,#fff,#48a3e8 55%,#1764aa);box-shadow:0 2px 4px #0003;animation:jamBump .35s ease-in-out infinite alternate}
+.gag-jam i:nth-of-type(2){animation-delay:.1s}.gag-jam i:nth-of-type(3){animation-delay:.2s}
+.machine-gag.gag-confetti{background:#fffdfd;border-color:#e7b5c7}
+.gag-confetti-bits{height:30px;margin-top:8px;background:repeating-linear-gradient(115deg,transparent 0 9px,#e95c79 9px 12px,transparent 12px 20px,#3f9fdd 20px 23px,transparent 23px 30px);mask-image:linear-gradient(to bottom,black,transparent)}
+@keyframes gagPop{from{opacity:0;scale:.65}to{opacity:1;scale:1}}
+@keyframes jamBump{to{transform:translateY(-5px) rotate(22deg)}}
+@media(prefers-reduced-motion:reduce){.machine-sneeze,.machine-gag,.gag-jam i{animation:none!important}}
