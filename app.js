@@ -188,6 +188,32 @@ function updateMachineVoice(item,duplicate){
  else lines=duplicate?["「あっ、さっきのカードですね。おかえりなさい。」","「重複ポイント、ちゃんとお渡ししました。」","「マシンは覚えています。あなたのことも。」"]:item.rarity==="mythic_rare"?["「……え？ ミシック？ ちょっと店長呼んできます。」","「本日の営業終了してもいいですか？」"]:item.rarity==="legendary_rare"||item.rarity==="ultra_rare"?["「今の、見ました？ 私も見ました。」","「店員が静かにガッツポーズしています。」"]:["「新しいカードが仲間入りしました。」","「いい仕事をした気がします。」","「次のカプセルも、たぶん大丈夫です。」];
  setMachineVoice(lines[Math.floor(Math.random()*lines.length)]);
 }
+function openKeychainViewer(source,item){
+ const overlay=document.createElement("div");overlay.className="keychain-viewer";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label",item.title_ja+" アクリルキーホルダー拡大表示");
+ const panel=document.createElement("div");panel.className="keychain-viewer-panel";
+ const head=document.createElement("div");head.className="keychain-viewer-head";
+ const heading=document.createElement("div");const kicker=document.createElement("small");kicker.textContent="ANIMESIA ACRYLIC COLLECTION";const title=document.createElement("h2");title.textContent=item.title_ja;heading.append(kicker,title);
+ const close=document.createElement("button");close.type="button";close.className="keychain-viewer-close";close.textContent="×";close.setAttribute("aria-label","閉じる");head.append(heading,close);
+ const stage=document.createElement("div");stage.className="keychain-viewer-stage";
+ const collectible=source.cloneNode(true);collectible.classList.add("keychain-viewer-item");collectible.classList.remove("is-dragging");collectible.setAttribute("aria-hidden","false");collectible.style.opacity="1";collectible.style.pointerEvents="auto";
+ let ry=-18,rx=8,scale=1,dragged=false;
+ const apply=()=>{collectible.style.setProperty("--keychain-rotate-y",ry+"deg");collectible.style.setProperty("--keychain-rotate-x",rx+"deg");collectible.style.setProperty("--keychain-zoom",String(scale))};
+ const actions=document.createElement("div");actions.className="keychain-viewer-controls";
+ const makeButton=(label,aria,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.setAttribute("aria-label",aria);b.addEventListener("click",fn);actions.append(b);return b};
+ makeButton("↶","左に回転",()=>{ry-=25;apply()});makeButton("↷","右に回転",()=>{ry+=25;apply()});makeButton("＋","拡大",()=>{scale=Math.min(1.65,scale+.1);apply()});makeButton("−","縮小",()=>{scale=Math.max(.65,scale-.1);apply()});makeButton("リセット","角度と倍率をリセット",()=>{ry=-18;rx=8;scale=1;apply()});
+ const hint=document.createElement("p");hint.className="keychain-viewer-hint";hint.textContent="ドラッグ：回転 ／ ホイール・＋−：拡大縮小";
+ stage.append(collectible);panel.append(head,stage,actions,hint);overlay.append(panel);document.body.append(overlay);apply();
+ const closeViewer=()=>{overlay.remove();document.removeEventListener("keydown",onKey);document.body.classList.remove("viewer-open")};
+ const onKey=e=>{if(e.key==="Escape")closeViewer()};
+ close.addEventListener("click",closeViewer);overlay.addEventListener("click",e=>{if(e.target===overlay)closeViewer()});
+ document.addEventListener("keydown",onKey);document.body.classList.add("viewer-open");
+ collectible.addEventListener("pointerdown",e=>{collectible.setPointerCapture(e.pointerId);collectible.dataset.x=e.clientX;collectible.dataset.y=e.clientY;dragged=false;e.preventDefault()});
+ collectible.addEventListener("pointermove",e=>{if(!collectible.hasPointerCapture(e.pointerId))return;const dx=e.clientX-Number(collectible.dataset.x||e.clientX),dy=e.clientY-Number(collectible.dataset.y||e.clientY);if(Math.abs(dx)+Math.abs(dy)>2)dragged=true;ry+=dx*.75;rx=Math.max(-65,Math.min(65,rx-dy*.6));collectible.dataset.x=e.clientX;collectible.dataset.y=e.clientY;apply()});
+ const end=e=>{if(collectible.hasPointerCapture(e.pointerId))collectible.releasePointerCapture(e.pointerId)};
+ collectible.addEventListener("pointerup",end);collectible.addEventListener("pointercancel",end);
+ collectible.addEventListener("wheel",e=>{e.preventDefault();scale=Math.max(.65,Math.min(1.65,scale+(e.deltaY<0?.07:-.07)));apply()},{passive:false});
+ close.focus();
+}
 function renderCapsuleResult(item){
  const result=document.createElement("article");result.className="capsule-result rarity-"+item.rarity;result.classList.add("result-"+item.rarity);
  const scene=document.createElement("div");scene.className="capsule-result-scene";
@@ -223,7 +249,9 @@ function renderCapsuleResult(item){
  rotateLeft.addEventListener("click",stopControlClick(()=>rotationY-=25));
  rotateRight.addEventListener("click",stopControlClick(()=>rotationY+=25));
  resetView.addEventListener("click",stopControlClick(()=>{rotationY=-17;rotationX=8;zoom=1}));
- keychain.addEventListener("pointerdown",event=>{
+ let keychainDragged=false;
+ keychain.addEventListener("click",event=>{event.stopPropagation();if(keychainDragged){keychainDragged=false;return}if(result.classList.contains("keychain-revealed"))openKeychainViewer(keychain,item)});
+ keychain.addEventListener("pointerdown",event=>{keychainDragged=false;
   if(!result.classList.contains("keychain-revealed"))return;
   keychain.setPointerCapture(event.pointerId);keychain.dataset.dragX=String(event.clientX);keychain.dataset.dragY=String(event.clientY);
   keychain.classList.add("is-dragging");event.preventDefault();event.stopPropagation();
@@ -231,6 +259,7 @@ function renderCapsuleResult(item){
  keychain.addEventListener("pointermove",event=>{
   if(!keychain.hasPointerCapture(event.pointerId))return;
   const dx=event.clientX-Number(keychain.dataset.dragX||event.clientX),dy=event.clientY-Number(keychain.dataset.dragY||event.clientY);
+  if(Math.abs(dx)+Math.abs(dy)>2)keychainDragged=true;
   rotationY+=dx*.8;rotationX=Math.max(-55,Math.min(55,rotationX-dy*.65));
   keychain.dataset.dragX=String(event.clientX);keychain.dataset.dragY=String(event.clientY);applyKeychainView();
  });
