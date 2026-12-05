@@ -70,6 +70,7 @@ async function revealCapsule(rarity){const capsule=$("#capsule-display");if(!cap
 function renderCapsuleResult(item){
  const result=document.createElement("article");result.className="capsule-result rarity-"+item.rarity;
  const scene=document.createElement("div");scene.className="capsule-result-scene";
+ const capsuleButton=document.createElement("button");capsuleButton.type="button";capsuleButton.className="capsule-tap-target";capsuleButton.setAttribute("aria-label",item.title_ja+"のカプセルを開ける");
  const shell=document.createElement("div");shell.className="capsule-result-shell capsule-"+item.rarity;
  const art=document.createElement("div");art.className="capsule-result-art";
  if(item.image_url){const img=document.createElement("img");img.src=item.image_url;img.alt=item.title_ja+" キービジュアル";img.loading="lazy";img.onerror=()=>{img.remove();art.classList.add("no-image")};art.append(img)}
@@ -79,15 +80,30 @@ function renderCapsuleResult(item){
  const seam=document.createElement("span");seam.className="capsule-seam";
  const gloss=document.createElement("span");gloss.className="capsule-gloss";
  const mark=document.createElement("span");mark.className="capsule-inner";mark.textContent="✦";
- shell.append(art,top,bottom,seam,gloss,mark);scene.append(shell);
+ shell.append(art,top,bottom,seam,gloss,mark);capsuleButton.append(shell);
+ const hint=document.createElement("span");hint.className="capsule-tap-hint";hint.textContent="TAP TO OPEN";capsuleButton.append(hint);scene.append(capsuleButton);
+ const keychain=document.createElement("div");keychain.className="acrylic-keychain rarity-"+item.rarity;keychain.setAttribute("aria-hidden","true");
+ const ring=document.createElement("span");ring.className="keychain-ring";ring.setAttribute("aria-hidden","true");
+ const hole=document.createElement("span");hole.className="keychain-hole";hole.setAttribute("aria-hidden","true");
+ const frame=document.createElement("div");frame.className="keychain-frame";
+ const keyArt=document.createElement("div");keyArt.className="keychain-art";
+ if(item.image_url){const image=document.createElement("img");image.src=item.image_url;image.alt=item.title_ja+"のキービジュアル";image.loading="lazy";image.onerror=()=>{image.remove();keyArt.classList.add("no-image")};keyArt.append(image)}
+ else{keyArt.classList.add("no-image");const pending=document.createElement("span");pending.textContent="KEY VISUAL";keyArt.append(pending)}
+ const plate=document.createElement("span");plate.className="keychain-title";plate.textContent=item.title_ja;
+ frame.append(keyArt,plate);keychain.append(ring,hole,frame);
  const info=document.createElement("div");info.className="capsule-result-info";
  const tier=document.createElement("span");tier.className="capsule-result-rarity";tier.textContent=rarityNames[item.rarity]||item.rarity;
  const title=document.createElement("h3");title.textContent=item.title_ja;
  const sub=document.createElement("p");sub.textContent=item.is_duplicate?"重複 · "+(item.copies||"")+"枚目 / +"+(item.points_awarded||0)+" pt":"NEW · コレクションに追加";
  info.append(tier,title,sub);
+ const tapNote=document.createElement("p");tapNote.className="keychain-instruction";tapNote.textContent="カプセルをタップするとアクリルキーホルダーが出現";
+ info.append(tapNote);
  if(item.official_url){const link=document.createElement("a");link.className="official-site-button";link.href=item.official_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="公式サイトを見る";link.addEventListener("click",event=>event.stopPropagation());info.append(link)}
  else{const missing=document.createElement("span");missing.className="official-site-missing";missing.textContent="公式サイト未登録";info.append(missing)}
- result.append(scene,info);result.addEventListener("click",()=>openCard(item));return result;
+ result.append(scene,keychain,info);
+ capsuleButton.addEventListener("click",()=>{const opened=result.classList.toggle("keychain-revealed");capsuleButton.setAttribute("aria-expanded",String(opened));keychain.setAttribute("aria-hidden",String(!opened));playTone(opened?"reveal":"tap");if(opened)keychain.focus?.()});
+ info.addEventListener("click",event=>{if(!event.target.closest("a,button"))openCard(item)});
+ return result;
 }
 let shakeTimestamps=[],machineBroken=false;
 function playSiren(){
