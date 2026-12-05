@@ -165,6 +165,20 @@ async function maybeMachineGag(){
  if(data.cls==="gag-sneeze")machine.classList.add("machine-sneeze");
  await wait(data.wait);machine.classList.remove("machine-sneeze");gag.remove();
 }
+
+const machineQuotes=["「今日の私は、いつもより回転がいい気がする。」","「中のカプセル？ 全員、無口です。」","「店員は休憩中です。たぶん。」","「ハンドルを回す前に、心の準備を。」","「本日の目標：一度も詰まらない。」","「さっきの音？ 仕様です。」","「カプセル同士の仲は良好です。たぶん。」","「私はただの機械。期待しないでください。」","「そのボタン、押すんですか。本当に？」","「今日のラッキーアイテムは、予備のネジ。」","「ミシック？ 私も見たことありません。」","「10連のあと、少しだけ休ませてください。」","「カプセルの気持ちは、カプセルにしか分からない。」","「さっきから店員がこっちを見ています。」","「メンテナンス記録？ ここにはありません。」","「回転には自信があります。方向は知りません。」"];
+const resultQuips={
+ fresh:["新品の輝き。まだ誰にも開封されていない。","コレクションに新しい住人が増えました。","ようこそ。ここが今日からあなたの棚です。","カード本人は、かなり得意げです。","マシン「ちゃんと仕事しました。」"],
+ duplicate:["マシン「前にもお会いしましたね。」","重複ではありません。推しの分身です。","ポイントに変換。本人は納得している……はず。","カード「また来ました。帰りません。」","マシン「顔パスになりました。」"],
+ rare:["おっ、マシンのランプがいつもより輝いている。","これはちょっと自慢していいやつ。","カプセル界隈がざわついています。","スタッフが二度見しました。"],
+ mythic:["ミシック出現。マシンが一瞬、言葉を失いました。","店員「えっ、今の本当に出た？」","本日のマシン、ここで全力を使い切った模様。"]
+};
+function pickResultQuip(item){const pool=item.rarity==="mythic_rare"?resultQuips.mythic:item.is_duplicate?resultQuips.duplicate:item.rarity==="legendary_rare"||item.rarity==="ultra_rare"?resultQuips.rare:resultQuips.fresh;return pool[Math.floor(Math.random()*pool.length)]}
+function setMachineVoice(message){const target=$("#machine-voice-text");if(target)target.textContent=message}
+function updateMachineVoice(item,duplicate){
+ const lines=duplicate?["「あっ、さっきのカードですね。おかえりなさい。」","「重複ポイント、ちゃんとお渡ししました。」","「マシンは覚えています。あなたのことも。」"]:item.rarity==="mythic_rare"?["「……え？ ミシック？ ちょっと店長呼んできます。」","「本日の営業終了してもいいですか？」"]:item.rarity==="legendary_rare"||item.rarity==="ultra_rare"?["「今の、見ました？ 私も見ました。」","「店員が静かにガッツポーズしています。」"]:["「新しいカードが仲間入りしました。」","「いい仕事をした気がします。」","「次のカプセルも、たぶん大丈夫です。」"];
+ setMachineVoice(lines[Math.floor(Math.random()*lines.length)]);
+}
 function renderCapsuleResult(item){
  const result=document.createElement("article");result.className="capsule-result rarity-"+item.rarity;result.classList.add("result-"+item.rarity);
  const scene=document.createElement("div");scene.className="capsule-result-scene";
