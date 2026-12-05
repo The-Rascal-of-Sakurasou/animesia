@@ -1,31 +1,43 @@
 # ANIMESIA
 
-アニメ作品ガチャ・コレクションサービス。
+アニメ作品を集める無料ガチャ＆コレクションサービス。
 
-- Public site: https://the-rascal-of-sakurasou.github.io/animesia/
+- Website: https://the-rascal-of-sakurasou.github.io/animesia/
+- Repository: https://github.com/The-Rascal-of-Sakurasou/animesia
 - Supabase project: `njertlohdpqdskhiftkw` (Tokyo)
-- Frontend: GitHub Pages / HTML / CSS / JavaScript
-- Backend: Supabase
 
-## Current implementation
+## Current features
 
-- ガチャはポイント消費なし・回数制限なし。
-- 1回引き・10回引きに対応。ボタンを繰り返せば何度でも引けます。
-- 排出確率: Common 30%, Uncommon 24%, Rare 20%, Super Rare 16%, Ultra Rare 8%, Legendary Rare 5%, Mythic Rare 1%.
-- 抽選はDB関数内で行い、ユーザーごとのコレクションと履歴を保存。
-- 重複時のポイントはレアリティ順に 1 / 2 / 3 / 5 / 8 / 13 / 21 pt（初期仮設定）。
-- 初期作品データ33件を登録済み。作品ごとのレアリティはゲーム用の仮設定で、作品の優劣を示すものではありません。
+- 無料・回数制限なしの1回引き／10回引き
+- ジャンル別パック選択
+- パック開封アニメーション
+- オリジナル生成効果音（設定からON/OFF）
+- 開封演出・自動スクロールの個別設定
+- レアリティ表示、NEW表示、重複表示
+- 図鑑、レアリティ絞り込み、お気に入り、ショーケース
+- 実績一覧
+- ユーザーごとのコレクション・抽選履歴・ポイント保存
 
-## Remaining setup
+## Gacha rules
 
-1. Supabase Dashboard → Authentication → Sign In / Providers で Anonymous Sign-Ins を有効にする。
-2. 実際のブラウザでゲストログイン・1回引き・10回引き・重複ポイント・コレクション保存をテストする。
-3. 作品データを追加し、作品画像は利用条件を確認できたものだけ登録する。
-4. 必要に応じて重複ポイントと各作品のレアリティを調整する。
+- ガチャのポイント消費はありません。何度でも引けます。
+- 重複作品はポイントへ自動変換します。
+- 重複ポイントの初期設定は、コモン1 / アンコモン2 / レア3 / スーパーレア5 / ウルトラレア8 / レジェンダリー13 / ミシック21 ptです。
+- レアリティ比率の初期重みは 30 : 24 : 20 : 16 : 8 : 5 : 1 です。合計は104のため、実際の排出確率は利用可能なレアリティの重みに応じて正規化して表示します。ジャンルパックでは、そのパックに存在するレアリティに再配分します。
+- 作品ごとのレアリティは初期ゲーム用の仮設定であり、作品の優劣を示しません。
 
-## Data source and security notes
+## Data and security
 
-- AniList APIは大量収集・データ保管目的の利用などに制限があるため、このリポジトリへの一括取り込みには使用しません。
-- 画像の権利・利用条件が確認できるまでは、画像URLを登録しません。
-- 公開フロントエンドにはSupabase publishable keyのみを使用します。secret key / service_role keyをリポジトリへ登録しないでください。
-- `draw_animesia_gacha()` は認証済みユーザーに限定しています。関数はユーザーIDをJWTから取得し、クライアント側からポイント残高や抽選結果を指定できない構成です。
+- 初期作品データは33件です。作品画像は利用条件を確認できるものから登録します。
+- Supabase Authの匿名ログインを使用します。匿名ログインをSupabase Dashboardで有効にしてください。
+- 抽選はDB関数で実行し、コレクション・履歴・ポイントはユーザー単位で保存します。
+- お気に入りと表示設定はブラウザ内に保存します。
+- 公開フロントエンドにはpublishable keyのみを使用します。secret key / service_role keyを公開リポジトリへ登録しないでください。
+- AniListからの作品・画像の大量収集は行いません。画像は出典と利用条件を確認してから追加します。
+
+## Remaining work
+
+- 作品データの大幅拡充
+- 作品画像・詳細情報の整備
+- 実機での匿名ログイン、抽選、連続10回引き、コレクション保存の最終確認
+- 必要に応じたプライバシーポリシー・利用規約ページの整備
