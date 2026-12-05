@@ -247,3 +247,22 @@ button:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.25)}
 @media(hover:hover){.capsule-tap-target:hover .capsule-result-shell{transform:translateZ(28px) rotateX(-13deg) rotateY(19deg) scale(1.045);transition:transform .2s ease}.keychain-revealed .acrylic-keychain:hover{transform:translateY(-3px) rotateX(2deg) rotateY(-5deg) scale(1.025)}}
 @media(max-width:620px){.keychain-revealed .acrylic-keychain{transform:translateY(0) rotateX(5deg) rotateY(-8deg) scale(.96)}}
 @media(prefers-reduced-motion:reduce){.keychain-revealed .acrylic-keychain{animation:none;transform:none}.capsule-result-shell{transform:none}}
+
+
+/* Capsule physically ejects from the globe through the outlet */
+.capsule-flight{position:absolute!important;left:50%!important;top:104px!important;width:58px!important;height:58px!important;z-index:20!important;transform:translate(-50%,-50%) scale(.62);pointer-events:none;filter:drop-shadow(0 9px 7px #0006);animation:capsuleMachineEject .76s cubic-bezier(.2,.72,.22,1) both!important}
+.capsule-flight .capsule-top,.capsule-flight .capsule-bottom{position:absolute;left:0;width:100%;height:51%;display:block;border:2px solid #ffffffd9;box-shadow:inset 0 5px 8px #ffffff9c,inset -5px -6px 9px #0004}
+.capsule-flight .capsule-top{top:0;border-radius:50% 50% 5px 5px}
+.capsule-flight .capsule-bottom{bottom:0;border-radius:5px 5px 50% 50%}
+.capsule-flight .capsule-seam{position:absolute;top:48%;left:-2px;right:-2px;height:5px;z-index:4}
+.capsule-flight .capsule-gloss{position:absolute;inset:4px;border-radius:50%;background:linear-gradient(120deg,#ffffffa8,transparent 45%,#0002);z-index:5}
+.capsule-flight .capsule-inner{font-size:18px}
+@keyframes capsuleMachineEject{0%{top:105px;opacity:0;transform:translate(-50%,-50%) scale(.48) rotate(-35deg)}18%{opacity:1;transform:translate(-50%,-50%) scale(.78) rotate(40deg)}43%{top:182px;transform:translate(-50%,-50%) scale(.9) rotate(175deg)}66%{top:242px;transform:translate(-50%,-50%) scale(1) rotate(285deg)}82%{top:278px;transform:translate(-50%,-50%) scale(1.05) rotate(350deg)}100%{top:267px;opacity:0;transform:translate(-50%,-50%) scale(.88) rotate(390deg)}}
+.capsule-common{--cap:#f8fafc;--cap-light:#fff;--cap-dark:#c5ced8}
+.capsule-uncommon{--cap:#35ad65;--cap-light:#a6efb9;--cap-dark:#126b38}
+.capsule-rare{--cap:#278de0;--cap-light:#a6dcff;--cap-dark:#15579c}
+.capsule-super_rare{--cap:#e33245;--cap-light:#ffb5bd;--cap-dark:#9c1524}
+.capsule-ultra_rare{--cap:#8847df;--cap-light:#d8b7ff;--cap-dark:#4b1a9b}
+.capsule-legendary_rare{--cap:#e4b32d;--cap-light:#fff0a3;--cap-dark:#91630b}
+.capsule-mythic_rare{--cap:#e85bd4;--cap-light:#fff0a3;--cap-dark:#4d7de8}
+@media(prefers-reduced-motion:reduce){.capsule-flight{animation:none!important;display:none!important}}
