@@ -6,13 +6,13 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const rarityNames={common:"コモン",uncommon:"アンコモン",rare:"レア",super_rare:"スーパーレア",ultra_rare:"ウルトラレア",legendary_rare:"レジェンダリー",mythic_rare:"ミシック"};
 const rarityWeights=[["common",30],["uncommon",25],["rare",20],["super_rare",13],["ultra_rare",8],["legendary_rare",3],["mythic_rare",1]];
 const duplicateRewards={common:1,uncommon:2,rare:3,super_rare:5,ultra_rare:8,legendary_rare:13,mythic_rare:21};
-const packNames={all:"全作品パック","バトル・アクション":"バトルパック","ファンタジー":"ファンタジーパック","SF・ファンタジー":"SFパック","青春・ドラマ":"青春・ドラマパック","ファミリー・コメディ":"コメディパック","ミステリー・コメディ":"ミステリーパック"};
 const stateKey="animesia-local-save-v2",favoriteKey="animesia-favorites-v1",settingsKey="animesia-settings-v1";
-let catalog=[],selectedPack="all",collectionRows=[],audioContext=null,busy=false;
-function readState(){try{const v=JSON.parse(localStorage.getItem(stateKey)||"{}");return {points:Number(v.points)||0,pulls:Number(v.pulls)||0,collection:v.collection&&typeof v.collection==="object"?v.collection:{},history:Array.isArray(v.history)?v.history:[]}}catch{return {points:0,pulls:0,collection:{},history:[]}}}
+let catalog=[],collectionRows=[],audioContext=null,busy=false;
+function safeJSON(key,fallback){try{return JSON.parse(localStorage.getItem(key)||"null")??fallback}catch{return fallback}}
+function readState(){const v=safeJSON(stateKey,{});return {points:Number(v.points)||0,pulls:Number(v.pulls)||0,collection:v.collection&&typeof v.collection==="object"?v.collection:{},history:Array.isArray(v.history)?v.history:[]}}
 let game=readState();
-let favorites=new Set(JSON.parse(localStorage.getItem(favoriteKey)||"[]"));
-let settings={sound:true,fx:true,scroll:true,...JSON.parse(localStorage.getItem(settingsKey)||"{}")};
+let favorites=new Set(safeJSON(favoriteKey,[]));
+let settings={sound:true,fx:true,scroll:true,...safeJSON(settingsKey,{})};
 function saveGame(){localStorage.setItem(stateKey,JSON.stringify(game));$("#points-balance").textContent=game.points}
 function saveSettings(){localStorage.setItem(settingsKey,JSON.stringify(settings))}
 function setStatus(message,type=""){const el=$("#draw-message");el.textContent=message;el.className="status-line"+(type?" "+type:"")}
@@ -20,7 +20,7 @@ function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
 function playTone(kind="tap"){
  if(!settings.sound)return;
  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audioContext ||= new C();if(audioContext.state==="suspended")audioContext.resume();
- const p={tap:[620,460,.055,"sine",.045],pack:[190,520,.28,"triangle",.075],reveal:[420,880,.22,"sine",.065],rare:[560,1320,.42,"triangle",.08],favorite:[700,980,.12,"sine",.05]}[kind]||[620,460,.055,"sine",.045];
+ const p={tap:[620,460,.055,"sine",.045],pack:[190,520,.28,"triangle",.075],shake:[145,390,.19,"triangle",.07],drop:[260,110,.16,"square",.055],pop:[330,1050,.2,"sine",.075],reveal:[420,880,.22,"sine",.065],rare:[560,1320,.42,"triangle",.08],favorite:[700,980,.12,"sine",.05]}[kind]||[620,460,.055,"sine",.045];
  const now=audioContext.currentTime,o=audioContext.createOscillator(),g=audioContext.createGain();o.connect(g);g.connect(audioContext.destination);o.type=p[3];o.frequency.setValueAtTime(p[0],now);o.frequency.exponentialRampToValueAtTime(p[1],now+p[2]);g.gain.setValueAtTime(p[4],now);g.gain.exponentialRampToValueAtTime(.001,now+p[2]);o.start(now);o.stop(now+p[2]);
  }catch(e){}
 }
@@ -41,9 +41,7 @@ function toggleFavorite(id){const key=String(id);favorites.has(key)?favorites.de
 function openCard(item){const target=$("#card-dialog-content");target.replaceChildren(renderCard(item,{showFavorite:true}));const d=$("#card-dialog");if(!d.open)d.showModal()}
 function setView(view){$$(".view").forEach(el=>el.classList.toggle("active-view",el.id==="view-"+view));$$(".nav-tab").forEach(el=>el.classList.toggle("active",el.dataset.view===view));if(view==="collection")renderCollection();if(view==="achievements")renderAchievements();window.scrollTo({top:0,behavior:settings.fx?"smooth":"auto"})}
 $$(".nav-tab").forEach(btn=>btn.addEventListener("click",()=>{playTone("tap");setView(btn.dataset.view)}));
-function setSelectedPack(pack){selectedPack=pack;$$(".pack-card").forEach(c=>c.classList.toggle("selected",c.dataset.pack===pack));$("#selected-pack-title").textContent=packNames[pack]||"全作品パック";$("#selected-pack-description").textContent=pack==="all"?"すべての登録作品からランダムに登場。":pack+"ジャンルの登録作品からランダムに登場。";playTone("tap");updateOdds()}
-$$$(".pack-card").forEach(btn=>btn.addEventListener("click",()=>setSelectedPack(btn.dataset.pack)));
-function currentPool(){return selectedPack==="all"?catalog:catalog.filter(x=>x.genre===selectedPack)}
+function currentPool(){return catalog;}
 function chooseWork(pool){
  const available=new Set(pool.map(x=>x.rarity)),weights=rarityWeights.filter(([r])=>available.has(r)),total=weights.reduce((s,x)=>s+x[1],0);
  if(!total)throw new Error("このパックには抽選対象の作品がありません。");
@@ -53,34 +51,33 @@ function chooseWork(pool){
 }
 async function refreshCatalog(){
  const {data,error}=await supabase.from("anime_works").select("id,title_ja,title_en,image_url,rarity,genre").eq("is_active",true).order("id");
- if(error)throw error;catalog=data||[];$("#catalog-count").textContent=catalog.length;setStatus(catalog.length.toLocaleString("ja-JP")+"作品を登録済み · 無料・回数制限なし","success");
+ if(error)throw new Error("作品データの取得に失敗: "+error.message);catalog=data||[];$("#catalog-count").textContent=catalog.length;if(!catalog.length)throw new Error("有効な作品が0件です。");setStatus(catalog.length.toLocaleString("ja-JP")+"作品を登録済み · 無料・回数制限なし","success");
 }
-function updateOdds(){
- const pool=currentPool(),available=new Set(pool.map(x=>x.rarity)),weights=rarityWeights.filter(([r])=>available.has(r)),total=weights.reduce((s,x)=>s+x[1],0),host=$(".odds-list");host.replaceChildren();
- if(!total){host.innerHTML='<div class="empty-panel">このパックには作品がありません。</div>';return}
- weights.forEach(([rarity,weight])=>{const row=document.createElement("div"),dot=document.createElement("i"),label=document.createElement("span"),rate=document.createElement("b");dot.className="rarity-dot "+({common:"r-common",uncommon:"r-uncommon",rare:"r-rare",super_rare:"r-sr",ultra_rare:"r-ur",legendary_rare:"r-lr",mythic_rare:"r-mr"}[rarity]);label.textContent=rarityNames[rarity];rate.textContent=(weight/total*100).toFixed(total===100?0:1)+"%";row.append(dot,label,rate);host.append(row)});
- $(".odds-heading span").textContent=selectedPack==="all"?"全作品パックの排出率":"このパック内の排出率（対象レアリティで再配分）";
-}
-function playPackAnimation(){return new Promise(resolve=>{if(!settings.fx){resolve();return}const p=$("#pack-visual");p.classList.remove("opening");void p.offsetWidth;p.classList.add("opening");setTimeout(()=>{p.classList.remove("opening");resolve()},620)})}
+function updateOdds(){const host=$(".odds-list");if(host)host.querySelectorAll("div").forEach(row=>row.hidden=false)}
+function animateMachine(kind="shake"){return new Promise(resolve=>{const machine=$(".gacha-machine");if(!machine){resolve();return}machine.classList.remove("machine-shaking","machine-turning");void machine.offsetWidth;if(!settings.fx){resolve();return}machine.classList.add(kind==="turn"?"machine-turning":"machine-shaking");setTimeout(()=>{machine.classList.remove("machine-shaking","machine-turning");resolve()},kind==="turn"?560:430)})}
+async function revealCapsule(rarity){const capsule=$("#capsule-display");if(!capsule)return;capsule.className="capsule capsule-"+rarity+" capsule-revealing";capsule.querySelector(".capsule-inner").textContent="✦";playTone("drop");await wait(settings.fx?260:0);capsule.classList.remove("capsule-revealing");playTone(["ultra_rare","legendary_rare","mythic_rare"].includes(rarity)?"rare":"pop")}
+function playPackAnimation(){return animateMachine("turn")}
 function syncCollection(){collectionRows=Object.entries(game.collection).map(([id,record])=>{const work=catalog.find(x=>String(x.id)===String(id));return work?{...work,work_id:work.id,copies:record.copies,last_obtained_at:record.last_obtained_at}:null}).filter(Boolean).sort((a,b)=>new Date(b.last_obtained_at||0)-new Date(a.last_obtained_at||0));$("#collection-count").textContent=collectionRows.length;$("#points-balance").textContent=game.points;renderCollection();renderShowcase()}
 async function draw(count){
- if(busy)return;const pool=currentPool();if(!pool.length){setStatus("このパックには作品がありません。","error");return}
+ if(busy)return;const pool=currentPool();if(!catalog.length){setStatus("作品データを読み込めていません。ページを再読み込みしてください。","error");return}
  busy=true;$("#draw-one").disabled=true;$("#draw-ten").disabled=true;$("#results").replaceChildren();playTone("pack");
- try{setStatus("パックを開封しています…");await playPackAnimation();let dupes=0,earned=0;
+ try{setStatus("カプセルマシンを回しています…");let dupes=0,earned=0;
   for(let i=0;i<count;i++){
-   const work=chooseWork(pool),id=String(work.id),existing=game.collection[id],duplicate=!!existing,reward=duplicate?(duplicateRewards[work.rarity]||0):0;
+   const work=chooseWork(pool);await animateMachine("turn");await revealCapsule(work.rarity);
+   const id=String(work.id),existing=game.collection[id],duplicate=!!existing,reward=duplicate?(duplicateRewards[work.rarity]||0):0;
    game.pulls++;if(duplicate){existing.copies++;existing.last_obtained_at=new Date().toISOString();dupes++}else{game.collection[id]={copies:1,first_obtained_at:new Date().toISOString(),last_obtained_at:new Date().toISOString()}}
    if(reward){game.points+=reward;earned+=reward}
    game.history.unshift({work_id:work.id,rarity:work.rarity,is_duplicate:duplicate,points_awarded:reward,at:new Date().toISOString()});if(game.history.length>500)game.history.length=500;
-   $("#results").append(renderCard({...work,work_id:work.id,is_duplicate:duplicate,copies:game.collection[id].copies,points_awarded:reward},{isNew:!duplicate}));
-   playTone(["ultra_rare","legendary_rare","mythic_rare"].includes(work.rarity)?"rare":"reveal");if(settings.fx)await wait(count===1?100:65);
+   $("#results").append(renderCard({...work,work_id:work.id,is_duplicate:duplicate,copies:game.collection[id].copies,points_awarded:reward},{isNew:!duplicate}));if(settings.fx&&i<count-1)await wait(100);
   }
-  saveGame();syncCollection();setStatus(count+"回引きました · NEW "+(count-dupes)+"枚 · 重複 "+dupes+"枚 · +"+earned+" pt","success");
+  saveGame();syncCollection();setStatus(count+"回まわしました · NEW "+(count-dupes)+"枚 · 重複 "+dupes+"枚 · +"+earned+" pt","success");
   if(settings.scroll)$("#results").scrollIntoView({behavior:settings.fx?"smooth":"auto",block:"nearest"});
- }catch(error){setStatus(error.message||"ガチャに失敗しました。","error")}
+ }catch(error){console.error("ANIMESIA draw error:",error);setStatus("抽選エラー: "+(error?.message||String(error)),"error")}
  finally{busy=false;$("#draw-one").disabled=false;$("#draw-ten").disabled=false}
 }
 $("#draw-one").addEventListener("click",()=>draw(1));$("#draw-ten").addEventListener("click",()=>draw(10));
+$("#machine-handle").addEventListener("click",()=>{if(!busy){playTone("shake");animateMachine("turn")}});
+$("#shake-machine").addEventListener("click",async()=>{if(busy)return;playTone("shake");await animateMachine("shake");playTone("shake")});
 $("#clear-results").addEventListener("click",()=>{$("#results").innerHTML='<div class="empty-panel">ガチャを引くと、ここにカードが表示されます。</div>';playTone("tap")});
 function renderShowcase(){const grid=$("#showcase-grid");grid.replaceChildren();const items=collectionRows.filter(x=>favorites.has(String(x.work_id))).slice(0,8);if(!items.length){grid.innerHTML='<div class="empty-panel">お気に入りにした作品がここに並びます。</div>';return}items.forEach(item=>grid.append(renderCard(item,{showFavorite:true})))}
 function renderCollection(){
@@ -105,6 +102,6 @@ $("#fx-toggle").addEventListener("change",e=>{settings.fx=e.target.checked;saveS
 $("#card-dialog-close").addEventListener("click",()=>$("#card-dialog").close());$("#card-dialog").addEventListener("click",e=>{if(e.target===$("#card-dialog"))$("#card-dialog").close()});
 async function init(){
  $("#sound-toggle").checked=settings.sound;$("#sound-quick-toggle").textContent=settings.sound?"🔊":"🔇";$("#fx-toggle").checked=settings.fx;$("#scroll-toggle").checked=settings.scroll;$("#points-balance").textContent=game.points;
- try{await refreshCatalog();syncCollection();updateOdds()}catch(error){setStatus("作品データを読み込めません。通信状態を確認してください。","error")}
+ try{await refreshCatalog();syncCollection();updateOdds()}catch(error){console.error("ANIMESIA catalog error:",error);setStatus("作品データの読み込み失敗: "+(error?.message||String(error)),"error")}
 }
 init();
