@@ -6,6 +6,57 @@ const rarityWeights=[["common",30],["uncommon",25],["rare",20],["super_rare",13]
 const duplicateRewards={common:1,uncommon:2,rare:3,super_rare:5,ultra_rare:8,legendary_rare:13,mythic_rare:21};
 const stateKey="animesia-local-save-v2",favoriteKey="animesia-favorites-v1",settingsKey="animesia-settings-v1",catalogCacheKey="animesia-catalog-cache-v1";
 let catalog=[],collectionRows=[],audioContext=null,busy=false;
+const artworkLookupCache=new Map();
+let artworkLookupQueue=Promise.resolve();
+function normalizeArtworkTitle(value){
+ return String(value||"").normalize("NFKC").toLowerCase().replace(/[\\s　・･:：;；,，.。!！?？'’"“”「」『』()（）［］【】_‐‑–—-]/g,"");
+}
+async function findKitsuPoster(item){
+ const cacheKey=String(item.id||item.title_ja);
+ if(artworkLookupCache.has(cacheKey))return artworkLookupCache.get(cacheKey);
+ const task=async()=>{
+  const queries=[item.title_ja,item.title_en].filter(Boolean);
+  for(const query of queries){
+   try{
+    const params=new URLSearchParams({"filter[text]":query,"page[limit]":"8"});
+    const response=await fetch("https://kitsu.io/api/edge/anime?"+params.toString(),{headers:{Accept:"application/vnd.api+json"}});
+    if(!response.ok)continue;
+    const payload=await response.json();
+    const wanted=new Set([normalizeArtworkTitle(item.title_ja),normalizeArtworkTitle(item.title_en)].filter(Boolean));
+    const match=(payload.data||[]).find(entry=>{
+     const a=entry.attributes||{},titles=a.titles||{};
+     const candidates=[a.canonicalTitle,titles.ja_jp,titles.en,titles.en_jp,...(a.abbreviatedTitles||[])];
+     return candidates.some(title=>wanted.has(normalizeArtworkTitle(title)));
+    });
+    if(match){
+     const images=match.attributes?.posterImage||{};
+     const url=images.original||images.large||images.medium||images.small;
+     if(url&&/^https:\/\//i.test(url))return {url,source:"Kitsu",sourceUrl:"https://kitsu.io/anime/"+(match.attributes?.slug||match.id)};
+    }
+   }catch(error){console.warn("ANIMESIA artwork lookup:",error)}
+  }
+  return null;
+ };
+ const promise=artworkLookupQueue.then(task);
+ artworkLookupQueue=promise.then(()=>wait(350)).catch(()=>{});
+ artworkLookupCache.set(cacheKey,promise);
+ return promise;
+}
+async function fillKeychainArtwork(item,keyArt){
+ if(item.image_url)return;
+ const status=keyArt.querySelector(".keychain-art-status");
+ if(status)status.textContent="画像を取得中…";
+ const found=await findKitsuPoster(item);
+ if(!found){if(status)status.textContent="画像を確認できませんでした";return}
+ const image=document.createElement("img");
+ image.src=found.url;image.alt=item.title_ja+"の作品ビジュアル";image.loading="eager";
+ image.onerror=()=>{image.remove();if(status)status.textContent="画像を表示できませんでした"};
+ image.onload=()=>{keyArt.classList.remove("no-image");keyArt.classList.add("has-image");if(status)status.remove()};
+ keyArt.prepend(image);
+ const credit=document.createElement("a");credit.className="keychain-source";credit.href=found.sourceUrl;credit.target="_blank";credit.rel="noopener noreferrer";credit.textContent="画像出典: Kitsu";
+ credit.addEventListener("click",event=>event.stopPropagation());keyArt.append(credit);
+}
+
 function safeJSON(key,fallback){try{return JSON.parse(localStorage.getItem(key)||"null")??fallback}catch{return fallback}}
 function readState(){const v=safeJSON(stateKey,{});return {points:Number(v.points)||0,pulls:Number(v.pulls)||0,collection:v.collection&&typeof v.collection==="object"?v.collection:{},history:Array.isArray(v.history)?v.history:[]}}
 let game=readState();
@@ -102,7 +153,7 @@ function renderCapsuleResult(item){
  const frame=document.createElement("div");frame.className="keychain-frame";
  const keyArt=document.createElement("div");keyArt.className="keychain-art";
  if(item.image_url){const image=document.createElement("img");image.src=item.image_url;image.alt=item.title_ja+"のキービジュアル";image.loading="lazy";image.onerror=()=>{image.remove();keyArt.classList.add("no-image")};keyArt.append(image)}
- else{keyArt.classList.add("no-image");const pending=document.createElement("span");pending.textContent="KEY VISUAL";keyArt.append(pending)}
+ else{keyArt.classList.add("no-image");const pending=document.createElement("span");pending.className="keychain-art-status";pending.textContent="KEY VISUAL";keyArt.append(pending)}
  const plate=document.createElement("span");plate.className="keychain-title";plate.textContent=item.title_ja;
  frame.append(keyArt,plate);keychain.append(ring,hole,frame);keychain.setAttribute("aria-label",item.title_ja+"のアクリルキーホルダー");
  const info=document.createElement("div");info.className="capsule-result-info";
@@ -123,6 +174,7 @@ function renderCapsuleResult(item){
   keychain.setAttribute("aria-hidden",String(!opened));
   hint.textContent=opened?"KEYCHAIN UNLOCKED":"TAP TO OPEN";
   playTone(opened?"reveal":"tap");
+  if(opened)fillKeychainArtwork(item,keyArt);
  });
  info.addEventListener("click",event=>{if(!event.target.closest("a,button"))openCard(item)});
  return result;
