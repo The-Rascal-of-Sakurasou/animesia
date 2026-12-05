@@ -9,11 +9,11 @@
 <header class="topbar">
 <a class="brand" href="./"><span>ANI</span><b>MESIA</b></a>
 <nav class="main-nav" aria-label="メインメニュー"><button class="nav-tab active" data-view="gacha">ガチャ</button><button class="nav-tab" data-view="collection">図鑑</button><button class="nav-tab" data-view="achievements">実績</button></nav>
-<div class="top-actions"><span class="point-chip"><span class="point-star">✦</span><b id="points-balance">0</b><small>pt</small></span><button id="settings-open" class="icon-button" aria-label="設定">⚙</button></div>
+<div class="top-actions"><button id="sound-quick-toggle" class="sound-button" aria-label="効果音の切替">🔊</button><span class="point-chip"><span class="point-star">✦</span><b id="points-balance">0</b><small>pt</small></span><button id="settings-open" class="icon-button" aria-label="設定">⚙</button></div>
 </header>
 <main>
 <section id="view-gacha" class="view active-view">
-<div class="intro-row"><div><p class="eyebrow">ANIME CARD COLLECTION</p><h1>アニメガチャ</h1><p class="subcopy">パックを選んで、まだ知らない作品にも出会おう。</p></div><div class="free-stamp"><b>FREE</b><span>何回でも無料</span></div></div>
+<div class="intro-row"><div><p class="eyebrow">ANIME CARD COLLECTION</p><h1>アニメガチャ</h1><p class="subcopy">パックを選んで、まだ知らない作品にも出会おう。</p></div><div class="free-stamp"><b>FREE</b><span>登録不要・無料</span></div></div>
 <section class="pack-section"><div class="section-title"><div><span class="section-kicker">SELECT A PACK</span><h2>パックを選択</h2></div><span class="section-hint">パックごとに対象作品が変わります</span></div>
 <div id="pack-list" class="pack-list">
 <button class="pack-card selected" data-pack="all"><span class="pack-art pack-all"><i>ANIME</i><b>ALL</b></span><span class="pack-name">全作品パック</span><small>すべての作品</small></button>
@@ -29,13 +29,13 @@
 <div class="stage-copy"><h2 id="selected-pack-title">全作品パック</h2><p id="selected-pack-description">すべての登録作品からランダムに登場。</p><div class="stage-buttons"><button id="draw-one" class="primary-button"><span>✦</span> 1回引く</button><button id="draw-ten" class="secondary-button">10回引く</button></div><p class="unlimited-note">回数制限なし・ポイント消費なし</p></div></div>
 <div class="odds-area"><div class="odds-heading"><b>排出確率</b><span>全作品パック基準</span></div><div class="odds-list">
 <div><i class="rarity-dot r-common"></i><span>コモン</span><b>30%</b></div><div><i class="rarity-dot r-uncommon"></i><span>アンコモン</span><b>24%</b></div><div><i class="rarity-dot r-rare"></i><span>レア</span><b>20%</b></div><div><i class="rarity-dot r-sr"></i><span>スーパーレア</span><b>16%</b></div><div><i class="rarity-dot r-ur"></i><span>ウルトラレア</span><b>8%</b></div><div><i class="rarity-dot r-lr"></i><span>レジェンダリー</span><b>5%</b></div><div><i class="rarity-dot r-mr"></i><span>ミシック</span><b>1%</b></div>
-</div></div><div id="draw-message" class="status-line" role="status">作品データを確認しています。</div></section>
+</div><details class="rarity-guide"><summary>レアリティの決定基準</summary><p>各作品を以下の5項目で確認し、合計100点で評価します。人気だけでなく、作品の評価や歴史的な影響も考慮します。</p><div class="guide-grid"><div><b>知名度 30点</b><span>国内での認知度・一般への浸透度</span></div><div><b>作品評価 25点</b><span>視聴者・批評家からの評価の高さと安定性</span></div><div><b>影響力 20点</b><span>後続作品・業界・文化への影響</span></div><div><b>実績 15点</b><span>受賞・興行・売上など確認できる実績</span></div><div><b>長期的支持 10点</b><span>公開後も続く支持・話題性</span></div></div><div class="rarity-bands"><span>コモン 0–19</span><span>アンコモン 20–34</span><span>レア 35–49</span><span>SR 50–64</span><span>UR 65–77</span><span>LR 78–89</span><span>ミシック 90–100</span></div><small>この基準はANIMESIA独自のゲーム内評価です。既存33作品のレアリティは暫定設定であり、根拠を確認しながら順次見直します。レアリティは作品の優劣を断定するものではありません。</small></details><div id="draw-message" class="status-line" role="status">作品データを確認しています。</div></section>
 <section class="results-section"><div class="section-title"><div><span class="section-kicker">YOUR PULLS</span><h2>ガチャ結果</h2></div><button id="clear-results" class="text-button">結果を消去</button></div><div id="results" class="results-grid"><div class="empty-panel">ガチャを引くと、ここにカードが表示されます。</div></div></section>
 </section>
 <section id="view-collection" class="view">
 <div class="intro-row"><div><p class="eyebrow">YOUR COLLECTION</p><h1>アニメ図鑑</h1><p class="subcopy">集めた作品を確認し、お気に入りを飾ろう。</p></div><div class="collection-total"><b id="collection-count">0</b><span> / <span id="catalog-count">0</span> 作品</span></div></div>
 <section class="showcase-section"><div class="section-title"><div><span class="section-kicker">SHOWCASE</span><h2>お気に入り</h2></div><span class="section-hint">カードの♡で登録できます</span></div><div id="showcase-grid" class="showcase-grid"><div class="empty-panel">お気に入りにした作品がここに並びます。</div></div></section>
-<section class="collection-section"><div class="section-title"><div><span class="section-kicker">ANIME INDEX</span><h2>所持カード</h2></div><div class="collection-controls"><select id="collection-filter" aria-label="図鑑の表示"><option value="all">すべて</option><option value="favorites">お気に入り</option><option value="new">最近入手</option></select><select id="rarity-filter" aria-label="レアリティで絞り込み"><option value="all">全レアリティ</option><option value="common">コモン</option><option value="uncommon">アンコモン</option><option value="rare">レア</option><option value="super_rare">スーパーレア</option><option value="ultra_rare">ウルトラレア</option><option value="legendary_rare">レジェンダリー</option><option value="mythic_rare">ミシック</option></select></div></div><div id="collection-grid" class="collection-grid"><div class="empty-panel">ゲストで開始してカードを集めよう。</div></div></section>
+<section class="collection-section"><div class="section-title"><div><span class="section-kicker">ANIME INDEX</span><h2>所持カード</h2></div><div class="collection-controls"><input id="collection-search" type="search" placeholder="作品名を検索" aria-label="作品名を検索"><select id="collection-filter" aria-label="図鑑の表示"><option value="all">すべて</option><option value="favorites">お気に入り</option><option value="new">最近入手</option></select><select id="rarity-filter" aria-label="レアリティで絞り込み"><option value="all">全レアリティ</option><option value="common">コモン</option><option value="uncommon">アンコモン</option><option value="rare">レア</option><option value="super_rare">スーパーレア</option><option value="ultra_rare">ウルトラレア</option><option value="legendary_rare">レジェンダリー</option><option value="mythic_rare">ミシック</option></select></div></div><div id="collection-grid" class="collection-grid"><div class="empty-panel">ゲストで開始してカードを集めよう。</div></div></section>
 </section>
 <section id="view-achievements" class="view">
 <div class="intro-row"><div><p class="eyebrow">COLLECTION MILESTONES</p><h1>実績</h1><p class="subcopy">遊んだ記録やコレクションの進み具合を確認できます。</p></div><div class="achievement-summary"><b id="achievement-unlocked">0</b><span> / <span id="achievement-total">0</span> 達成</span></div></div>
@@ -47,7 +47,7 @@
 <label class="setting-row"><span><b>効果音</b><small>カード開封・ボタン操作のサウンド</small></span><input id="sound-toggle" type="checkbox" checked></label>
 <label class="setting-row"><span><b>開封演出</b><small>パックとカードのアニメーション</small></span><input id="fx-toggle" type="checkbox" checked></label>
 <label class="setting-row"><span><b>結果の自動スクロール</b><small>引いたカードまで画面を移動</small></span><input id="scroll-toggle" type="checkbox" checked></label>
-<p class="settings-note">設定はこのブラウザに保存されます。効果音は本サイト用に生成したオリジナル音です。</p></form></dialog>
+<p class="settings-note">アカウント登録やログイン操作は不要です。データはこのブラウザのゲストデータとして保存されます。ブラウザデータを消去すると引き継げない場合があります。効果音は本サイト用に生成したオリジナル音です。</p></form></dialog>
 <dialog id="card-dialog" class="card-dialog"><button id="card-dialog-close" class="dialog-close" aria-label="閉じる">×</button><div id="card-dialog-content"></div></dialog>
 <script type="module" src="./app.js"></script>
 </body></html>
