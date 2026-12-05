@@ -33,9 +33,10 @@ function renderCard(item,opts={}){
  if(opts.isNew){const tag=document.createElement("span");tag.className="new-tag";tag.textContent="NEW";art.append(tag)}
  const info=document.createElement("div");info.className="card-info";const title=document.createElement("p");title.className="card-title";title.textContent=item.title_ja;
  const sub=document.createElement("div");sub.className="card-sub";sub.textContent=item.is_duplicate?"重複 · "+(item.copies||"")+"枚目":"コレクションカード";
+ const genres=document.createElement("div");genres.className="card-genres";(Array.isArray(item.genres)&&item.genres.length?item.genres:[item.genre].filter(Boolean)).slice(0,3).forEach(name=>{const chip=document.createElement("span");chip.textContent=name;genres.append(chip)});
  const actions=document.createElement("div");actions.className="card-actions";const label=document.createElement("span");label.className="card-sub";label.textContent=item.is_duplicate?"+"+(item.points_awarded||0)+" pt":"ANIMESIA CARD";actions.append(label);
  if(opts.showFavorite){const favBtn=document.createElement("button");favBtn.className="favorite-button"+(fav?" is-favorite":"");favBtn.textContent=fav?"♥":"♡";favBtn.setAttribute("aria-label","お気に入り");favBtn.addEventListener("click",e=>{e.stopPropagation();toggleFavorite(id);playTone("favorite")});actions.append(favBtn)}
- info.append(title,sub,actions);card.append(art,info);card.addEventListener("click",()=>openCard(item));return card;
+ info.append(title,genres,sub,actions);card.append(art,info);card.addEventListener("click",()=>openCard(item));return card;
 }
 function toggleFavorite(id){const key=String(id);favorites.has(key)?favorites.delete(key):favorites.add(key);localStorage.setItem(favoriteKey,JSON.stringify([...favorites]));renderShowcase();renderCollection()}
 function openCard(item){const target=$("#card-dialog-content");target.replaceChildren(renderCard(item,{showFavorite:true}));const d=$("#card-dialog");if(!d.open)d.showModal()}
@@ -50,7 +51,7 @@ function chooseWork(pool){
  const tier=pool.filter(x=>x.rarity===rarity);return tier[Math.floor(Math.random()*tier.length)];
 }
 async function refreshCatalog(){
- const {data,error}=await supabase.from("anime_works").select("id,title_ja,title_en,image_url,rarity,genre").eq("is_active",true).order("id");
+ const {data,error}=await supabase.from("anime_works").select("id,title_ja,title_en,image_url,rarity,genre,genres,themes,rarity_score,rarity_reason").eq("is_active",true).order("id");
  if(error)throw new Error("作品データの取得に失敗: "+error.message);catalog=data||[];$("#catalog-count").textContent=catalog.length;if(!catalog.length)throw new Error("有効な作品が0件です。");setStatus(catalog.length.toLocaleString("ja-JP")+"作品を登録済み · 無料・回数制限なし","success");
 }
 function updateOdds(){const host=$(".odds-list");if(host)host.querySelectorAll("div").forEach(row=>row.hidden=false)}
