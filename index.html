@@ -17,7 +17,7 @@
       <a href="#about">遊び方</a>
     </nav>
     <div class="account-area">
-      <span id="account-status">ゲスト</span>
+      <span id="account-status">ゲスト</span><span id="points-balance">0 pt</span>
       <button id="login-button" class="button button-small button-outline">ログイン</button>
     </div>
   </header>
@@ -53,6 +53,12 @@
           <button id="draw-ten" class="button button-dark button-draw">10回引く</button>
         </div>
         <p class="draw-note">消費ポイント 0 pt　／　回数制限なし</p>
+        <div class="probability-grid" aria-label="排出確率">
+          <div><span>コモン</span><b>30%</b></div><div><span>アンコモン</span><b>24%</b></div>
+          <div><span>レア</span><b>20%</b></div><div><span>スーパーレア</span><b>16%</b></div>
+          <div><span>ウルトラレア</span><b>8%</b></div><div><span>レジェンダリー</span><b>5%</b></div>
+          <div><span>ミシック</span><b>1%</b></div>
+        </div>
         <div id="draw-message" class="notice" role="status">ガチャ作品データを準備しています。</div>
         <div id="results" class="results" aria-live="polite"></div>
       </div>
