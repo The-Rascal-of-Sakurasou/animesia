@@ -119,25 +119,84 @@ function renderCapsuleResult(item){
  info.addEventListener("click",event=>{if(!event.target.closest("a,button"))openCard(item)});
  return result;
 }
-let shakeTimestamps=[],machineBroken=false,machineLocked=false,logoTapCount=0,alarmTapCount=0,secretMiniCount=0;
-function playSiren(){
+let shakeTimestamps=[],machineBroken=false,machineLocked=false,logoTapCount=0,alarmTapCount=0,secretMiniCount=0,machineTapCount=0;
+function playSiren(kind="shake"){
  if(!settings.sound)return;
- try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audioContext ||= new C();if(audioContext.state==="suspended")audioContext.resume();const now=audioContext.currentTime;
-  for(let i=0;i<8;i++){const start=now+i*.19,o=audioContext.createOscillator(),g=audioContext.createGain();o.type="square";o.frequency.setValueAtTime(i%2?980:620,start);g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(.075,start+.015);g.gain.setValueAtTime(.075,start+.11);g.gain.exponentialRampToValueAtTime(.0001,start+.16);o.connect(g);g.connect(audioContext.destination);o.start(start);o.stop(start+.17)}
+ try{
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  audioContext ||= new C();if(audioContext.state==="suspended")audioContext.resume();
+  const now=audioContext.currentTime;
+  const patterns={
+   shake:{freq:[680,980,680,980],step:.2,type:"square",duration:.13,volume:.07},
+   theft:{freq:[440,660,880,660,440],step:.16,type:"sawtooth",duration:.11,volume:.065},
+   break:{freq:[300,240,180,240,300,180],step:.25,type:"triangle",duration:.19,volume:.085}
+  };
+  const p=patterns[kind]||patterns.shake;
+  p.freq.forEach((hz,i)=>{const start=now+i*p.step,o=audioContext.createOscillator(),g=audioContext.createGain();o.type=p.type;o.frequency.setValueAtTime(hz,start);g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(p.volume,start+.018);g.gain.setValueAtTime(p.volume,start+p.duration*.55);g.gain.exponentialRampToValueAtTime(.0001,start+p.duration);o.connect(g);g.connect(audioContext.destination);o.start(start);o.stop(start+p.duration)});
  }catch(e){}
 }
+function lockMachineControls(locked){
+ ["#draw-one","#draw-ten","#shake-machine","#machine-handle","#steal-capsule"].forEach(sel=>{const el=$(sel);if(el)el.disabled=locked||((sel==="#draw-one"||sel==="#draw-ten")&&!catalog.length)});
+}
+function showPoliceOverlay(machine,kind){
+ const overlay=document.createElement("div");overlay.className="police-overlay police-"+kind;
+ const labels={
+  shake:["ピーポー！","振りすぎ注意！","マシンを揺らしすぎた容疑で事情聴取です。"],
+  theft:["ウー！ウー！","窃盗未遂！","カプセルは返却。持ち出しは認められません。"],
+  break:["ガオーン！","器物損壊発生！","マシン破壊の現場を確認しました。"]
+ };
+ const [siren,title,detail]=labels[kind]||labels.shake;
+ overlay.innerHTML='<div class="police-lights"><i></i><i></i></div><strong>'+title+'</strong><b>'+siren+'</b><span>'+detail+'</span><small>ANIMESIA 警備隊</small>';
+ machine.append(overlay);return overlay;
+}
+async function policeIntervention(kind,message){
+ if(machineBroken||machineLocked)return;
+ machineBroken=true;machineLocked=true;
+ const machine=$(".gacha-machine");if(!machine)return;
+ lockMachineControls(true);
+ machine.classList.add("machine-caught","machine-event-"+kind);
+ playSiren(kind);
+ const overlay=showPoliceOverlay(machine,kind);
+ setStatus(message,"error");
+ await wait(kind==="break"?6200:kind==="theft"?5200:4700);
+ overlay.remove();machine.classList.remove("machine-caught","machine-event-"+kind,"machine-broken","machine-shattered");
+ machine.querySelectorAll(".scattered-capsule,.machine-crack-overlay").forEach(el=>el.remove());
+ machineBroken=false;machineLocked=false;machineTapCount=0;
+ lockMachineControls(false);
+ setStatus("警察の確認が終了。マシンは修理され、通常営業に戻りました。","success");
+}
 async function breakMachine(){
- if(machineBroken)return;machineBroken=true;const machine=$(".gacha-machine");machine.classList.add("machine-broken");
- $("#shake-machine").disabled=true;$("#machine-handle").disabled=true;$("#draw-one").disabled=true;$("#draw-ten").disabled=true;
- setStatus("ガガガガッ！ 振りすぎです。マシンが故障しました。","error");playSiren();
- await wait(4600);machine.classList.remove("machine-broken");machineBroken=false;$("#shake-machine").disabled=false;$("#machine-handle").disabled=false;
- $("#draw-one").disabled=!catalog.length;$("#draw-ten").disabled=!catalog.length;
- setStatus("マシン復旧。何事もなかったように営業を再開しました。","success");
+ if(machineBroken||machineLocked)return;
+ machineBroken=true;
+ const machine=$(".gacha-machine");machine.classList.add("machine-broken");
+ lockMachineControls(true);
+ setStatus("ガガガガッ！ 振りすぎです。マシンが悲鳴を上げています。","error");
+ await wait(450);
+ machineBroken=false;
+ await policeIntervention("shake","振りすぎ事件発生！ 専用サイレンが鳴り、警察が駆けつけました。");
 }
 function registerShake(){
  const now=Date.now();shakeTimestamps=shakeTimestamps.filter(t=>now-t<2800);shakeTimestamps.push(now);
  if(shakeTimestamps.length>=4){shakeTimestamps=[];void breakMachine();return true}
  return false;
+}
+async function tapMachineToCrack(){
+ if(busy||machineBroken||machineLocked)return;
+ machineTapCount=Math.min(machineTapCount+1,8);
+ const machine=$(".gacha-machine");
+ let cracks=machine.querySelector(".machine-crack-overlay");
+ if(!cracks){cracks=document.createElement("div");cracks.className="machine-crack-overlay";cracks.setAttribute("aria-hidden","true");cracks.innerHTML='<svg viewBox="0 0 220 205" preserveAspectRatio="none"><path class="crack-line crack-a" d="M105 0 L96 34 112 53 91 77 111 98 88 121 102 144 82 170 91 205"/><path class="crack-line crack-b" d="M96 34 L62 45 47 70 20 79"/><path class="crack-line crack-c" d="M112 53 L145 45 165 65 199 72"/><path class="crack-line crack-d" d="M111 98 L143 113 154 139 188 155"/><path class="crack-line crack-e" d="M88 121 L57 135 43 163 15 176"/></svg>' ;machine.querySelector(".machine-globe").append(cracks)}
+ cracks.dataset.level=String(machineTapCount);
+ machine.classList.add("machine-being-tapped");
+ playTone("tap");setStatus("マシンにヒビが入り始めた…… "+machineTapCount+"/8","error");
+ await wait(80);machine.classList.remove("machine-being-tapped");
+ if(machineTapCount<8)return;
+ machine.classList.add("machine-shattered");
+ machine.querySelectorAll(".capsule-mini").forEach(el=>el.style.opacity="0");
+ for(let i=0;i<12;i++){const cap=document.createElement("span");cap.className="scattered-capsule";cap.textContent="●";cap.style.setProperty("--scatter-x",((Math.random()-.5)*250)+"px");cap.style.setProperty("--scatter-y",(Math.random()*190+40)+"px");cap.style.setProperty("--scatter-r",((Math.random()-.5)*540)+"deg");cap.style.setProperty("--scatter-delay",(Math.random()*.22)+"s");machine.append(cap)}
+ setStatus("バリーン！！ カプセルが床一面に散乱！警察を呼んでいます……","error");
+ await wait(520);
+ await policeIntervention("break","マシンが完全に破壊されました！ 専用サイレンが鳴り、警察が到着しました。");
 }
 function playPackAnimation(){return animateMachine("turn")}
 function syncCollection(){collectionRows=Object.entries(game.collection).map(([id,record])=>{const work=catalog.find(x=>String(x.id)===String(id));return work?{...work,work_id:work.id,copies:record.copies,last_obtained_at:record.last_obtained_at}:null}).filter(Boolean).sort((a,b)=>new Date(b.last_obtained_at||0)-new Date(a.last_obtained_at||0));$("#collection-count").textContent=collectionRows.length;$("#points-balance").textContent=game.points;renderCollection();renderShowcase()}
@@ -168,35 +227,17 @@ $("#shake-machine").addEventListener("click",async()=>{if(busy||machineBroken||m
 
 async function attemptCapsuleTheft(){
  if(busy||machineBroken||machineLocked)return;
- machineLocked=true;
- const machine=$(".gacha-machine");
- const controls=["#draw-one","#draw-ten","#shake-machine","#machine-handle","#steal-capsule"];
- controls.forEach(sel=>{const el=$(sel);if(el)el.disabled=true});
- const prop=document.createElement("div");
- prop.className="theft-capsule-prop";
- prop.setAttribute("aria-hidden","true");
- prop.textContent="●";
- machine.append(prop);
- machine.classList.add("machine-theft-shake");
- playTone("tap");
- setStatus("そっとカプセルを持ち出そうとした……！","error");
- await wait(420);
- prop.remove();
- const overlay=document.createElement("div");
- overlay.className="police-overlay";
- overlay.innerHTML='<div class="police-lights"><i></i><i></i></div><strong>ピピーッ！</strong><b>警察です！</b><span>カプセルを返してもらいます。</span><small>ANIMESIA 警備隊</small>';
- machine.append(overlay);
- machine.classList.remove("machine-theft-shake");
- machine.classList.add("machine-caught");
- playSiren();
- setStatus("窃盗失敗！サイレンが鳴り、警察に現行犯で確保されました。カプセルは没収です。","error");
- await wait(5200);
- overlay.remove();machine.classList.remove("machine-caught");
- machineLocked=false;
- controls.forEach(sel=>{const el=$(sel);if(el)el.disabled=sel==="#draw-one"||sel==="#draw-ten"?!catalog.length:false});
- setStatus("事情聴取が終わりました。マシンは通常営業に戻りました。","success");
+ const machine=$(".gacha-machine");machineLocked=true;lockMachineControls(true);
+ const prop=document.createElement("div");prop.className="theft-capsule-prop";prop.setAttribute("aria-hidden","true");prop.textContent="●";machine.append(prop);
+ machine.classList.add("machine-theft-shake");playTone("tap");setStatus("そっとカプセルを持ち出そうとした……！","error");
+ await wait(420);prop.remove();machine.classList.remove("machine-theft-shake");machineLocked=false;
+ await policeIntervention("theft","窃盗未遂！ 盗難専用サイレンが鳴り、警察に見つかりました。カプセルは没収です。");
 }
 $("#steal-capsule").addEventListener("click",attemptCapsuleTheft);
+$(".gacha-machine")?.addEventListener("click",event=>{
+ if(event.target.closest("button,.machine-alarm,.capsule-mini,.police-overlay"))return;
+ void tapMachineToCrack();
+});
 const machineLogo=$(".machine-top span");
 machineLogo?.addEventListener("click",()=>{
  logoTapCount++;
