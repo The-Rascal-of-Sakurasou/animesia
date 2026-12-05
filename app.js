@@ -63,7 +63,7 @@ async function draw(count){
  busy=true;$("#draw-one").disabled=true;$("#draw-ten").disabled=true;$("#results").replaceChildren();playTone("pack");
  try{setStatus("カプセルマシンを回しています…");let dupes=0,earned=0;
   for(let i=0;i<count;i++){
-   const work=chooseWork(pool);await animateMachine("turn");await revealCapsule(work.rarity);
+   const work=chooseWork(pool);playTone("shake");await animateMachine("turn");await revealCapsule(work.rarity);
    const id=String(work.id),existing=game.collection[id],duplicate=!!existing,reward=duplicate?(duplicateRewards[work.rarity]||0):0;
    game.pulls++;if(duplicate){existing.copies++;existing.last_obtained_at=new Date().toISOString();dupes++}else{game.collection[id]={copies:1,first_obtained_at:new Date().toISOString(),last_obtained_at:new Date().toISOString()}}
    if(reward){game.points+=reward;earned+=reward}
