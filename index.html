@@ -1,90 +1,53 @@
 <!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111827">
-  <meta name="description" content="無料で何度でも楽しめるアニメ作品ガチャ。集めて、自分だけのコレクションを作ろう。">
-  <title>ANIMESIA｜アニメガチャ＆コレクション</title>
-  <link rel="stylesheet" href="./style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131c">
+<meta name="description" content="無料・回数無制限のアニメ作品ガチャ。作品カードを集めて図鑑を完成させよう。">
+<title>ANIMESIA｜アニメガチャ</title><link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="./" aria-label="ANIMESIA ホーム"><span>ANI</span><b>MESIA</b></a>
-    <nav class="main-nav" aria-label="メインナビゲーション">
-      <a class="active" href="#gacha">ガチャ</a>
-      <a href="#collection">コレクション</a>
-      <a href="#about">遊び方</a>
-    </nav>
-    <div class="account-area">
-      <span id="account-status">ゲスト</span><span id="points-balance">0 pt</span>
-      <button id="login-button" class="button button-small button-outline">ログイン</button>
-    </div>
-  </header>
-
-  <main>
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">ANIME GACHA & COLLECTION</p>
-        <h1>好きな作品と、<br><span>何度でも出会おう。</span></h1>
-        <p class="hero-description">アニメ作品を集めて、自分だけのコレクションを作ろう。<br>ガチャは無料。回数制限もありません。</p>
-        <a class="button button-primary" href="#gacha">ガチャを引く <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-        <div class="hero-card hero-card-back">ANIME<br>COLLECTION</div>
-        <div class="hero-card hero-card-front"><span class="hero-card-mark">A</span><span class="hero-card-label">YOUR NEXT FAVORITE</span></div>
-        <span class="spark spark-one">✦</span><span class="spark spark-two">✧</span>
-      </div>
-    </section>
-
-    <section class="section gacha-section" id="gacha">
-      <div class="section-heading">
-        <div><p class="eyebrow">PICK YOUR NEXT ANIME</p><h2>アニメガチャ</h2></div>
-        <span class="free-label">何回でも無料</span>
-      </div>
-      <div class="gacha-panel">
-        <div class="gacha-intro">
-          <div class="gacha-symbol">A</div>
-          <div><h3>作品との新しい出会い</h3><p>ボタンを押して、ランダムに作品を引こう。</p></div>
-        </div>
-        <div class="gacha-actions">
-          <button id="draw-one" class="button button-primary button-draw">1回引く</button>
-          <button id="draw-ten" class="button button-dark button-draw">10回引く</button>
-        </div>
-        <p class="draw-note">消費ポイント 0 pt　／　回数制限なし</p>
-        <div class="probability-grid" aria-label="排出確率">
-          <div><span>コモン</span><b>30%</b></div><div><span>アンコモン</span><b>24%</b></div>
-          <div><span>レア</span><b>20%</b></div><div><span>スーパーレア</span><b>16%</b></div>
-          <div><span>ウルトラレア</span><b>8%</b></div><div><span>レジェンダリー</span><b>5%</b></div>
-          <div><span>ミシック</span><b>1%</b></div>
-        </div>
-        <div id="draw-message" class="notice" role="status">ガチャ作品データを準備しています。</div>
-        <div id="results" class="results" aria-live="polite"></div>
-      </div>
-    </section>
-
-    <section class="section" id="collection">
-      <div class="section-heading">
-        <div><p class="eyebrow">YOUR ANIME LIBRARY</p><h2>コレクション</h2></div>
-        <span id="collection-count" class="muted">0作品</span>
-      </div>
-      <div id="collection-grid" class="collection-grid">
-        <div class="empty-state">ガチャで作品を引くと、ここにコレクションが表示されます。</div>
-      </div>
-    </section>
-
-    <section class="section about-section" id="about">
-      <div class="section-heading"><div><p class="eyebrow">HOW TO PLAY</p><h2>遊び方</h2></div></div>
-      <div class="how-grid">
-        <article class="how-card"><span>01</span><h3>ガチャを引く</h3><p>無料・回数無制限で作品を引けます。</p></article>
-        <article class="how-card"><span>02</span><h3>作品を集める</h3><p>初めて引いた作品はコレクションに追加されます。</p></article>
-        <article class="how-card"><span>03</span><h3>重複も楽しむ</h3><p>重複作品はポイントへ変換する仕組みを準備中です。</p></article>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer"><a class="brand brand-footer" href="./"><span>ANI</span><b>MESIA</b></a><p>© 2026 ANIMESIA</p></footer>
-  <script type="module" src="./app.js"></script>
-</body>
-</html>
+<header class="topbar">
+<a class="brand" href="./"><span>ANI</span><b>MESIA</b></a>
+<nav class="main-nav" aria-label="メインメニュー"><button class="nav-tab active" data-view="gacha">ガチャ</button><button class="nav-tab" data-view="collection">図鑑</button><button class="nav-tab" data-view="achievements">実績</button></nav>
+<div class="top-actions"><span class="point-chip"><span class="point-star">✦</span><b id="points-balance">0</b><small>pt</small></span><button id="settings-open" class="icon-button" aria-label="設定">⚙</button></div>
+</header>
+<main>
+<section id="view-gacha" class="view active-view">
+<div class="intro-row"><div><p class="eyebrow">ANIME CARD COLLECTION</p><h1>アニメガチャ</h1><p class="subcopy">パックを選んで、まだ知らない作品にも出会おう。</p></div><div class="free-stamp"><b>FREE</b><span>何回でも無料</span></div></div>
+<section class="pack-section"><div class="section-title"><div><span class="section-kicker">SELECT A PACK</span><h2>パックを選択</h2></div><span class="section-hint">パックごとに対象作品が変わります</span></div>
+<div id="pack-list" class="pack-list">
+<button class="pack-card selected" data-pack="all"><span class="pack-art pack-all"><i>ANIME</i><b>ALL</b></span><span class="pack-name">全作品パック</span><small>すべての作品</small></button>
+<button class="pack-card" data-pack="バトル・アクション"><span class="pack-art pack-battle"><i>ANIME</i><b>⚔</b></span><span class="pack-name">バトル</span><small>アクション・戦闘</small></button>
+<button class="pack-card" data-pack="ファンタジー"><span class="pack-art pack-fantasy"><i>ANIME</i><b>✧</b></span><span class="pack-name">ファンタジー</span><small>異世界・冒険</small></button>
+<button class="pack-card" data-pack="SF・ファンタジー"><span class="pack-art pack-scifi"><i>ANIME</i><b>∞</b></span><span class="pack-name">SF</span><small>科学・仮想世界</small></button>
+<button class="pack-card" data-pack="青春・ドラマ"><span class="pack-art pack-drama"><i>ANIME</i><b>♡</b></span><span class="pack-name">青春・ドラマ</span><small>青春・感動</small></button>
+<button class="pack-card" data-pack="ファミリー・コメディ"><span class="pack-art pack-family"><i>ANIME</i><b>☺</b></span><span class="pack-name">コメディ</span><small>日常・ファミリー</small></button>
+<button class="pack-card" data-pack="ミステリー・コメディ"><span class="pack-art pack-mystery"><i>ANIME</i><b>?</b></span><span class="pack-name">ミステリー</span><small>謎解き・コメディ</small></button>
+</div></section>
+<section class="draw-stage"><div class="stage-top"><span class="section-kicker">PACK OPENING</span><span class="free-caption">消費ポイント 0 pt</span></div>
+<div class="stage-center"><div id="pack-visual" class="booster-wrap"><div class="booster-shine"></div><div class="booster-brand">ANIMESIA</div><div class="booster-symbol">A</div><div class="booster-bottom">ANIME COLLECTION</div></div>
+<div class="stage-copy"><h2 id="selected-pack-title">全作品パック</h2><p id="selected-pack-description">すべての登録作品からランダムに登場。</p><div class="stage-buttons"><button id="draw-one" class="primary-button"><span>✦</span> 1回引く</button><button id="draw-ten" class="secondary-button">10回引く</button></div><p class="unlimited-note">回数制限なし・ポイント消費なし</p></div></div>
+<div class="odds-area"><div class="odds-heading"><b>排出確率</b><span>全作品パック基準</span></div><div class="odds-list">
+<div><i class="rarity-dot r-common"></i><span>コモン</span><b>30%</b></div><div><i class="rarity-dot r-uncommon"></i><span>アンコモン</span><b>24%</b></div><div><i class="rarity-dot r-rare"></i><span>レア</span><b>20%</b></div><div><i class="rarity-dot r-sr"></i><span>スーパーレア</span><b>16%</b></div><div><i class="rarity-dot r-ur"></i><span>ウルトラレア</span><b>8%</b></div><div><i class="rarity-dot r-lr"></i><span>レジェンダリー</span><b>5%</b></div><div><i class="rarity-dot r-mr"></i><span>ミシック</span><b>1%</b></div>
+</div></div><div id="draw-message" class="status-line" role="status">作品データを確認しています。</div></section>
+<section class="results-section"><div class="section-title"><div><span class="section-kicker">YOUR PULLS</span><h2>ガチャ結果</h2></div><button id="clear-results" class="text-button">結果を消去</button></div><div id="results" class="results-grid"><div class="empty-panel">ガチャを引くと、ここにカードが表示されます。</div></div></section>
+</section>
+<section id="view-collection" class="view">
+<div class="intro-row"><div><p class="eyebrow">YOUR COLLECTION</p><h1>アニメ図鑑</h1><p class="subcopy">集めた作品を確認し、お気に入りを飾ろう。</p></div><div class="collection-total"><b id="collection-count">0</b><span> / <span id="catalog-count">0</span> 作品</span></div></div>
+<section class="showcase-section"><div class="section-title"><div><span class="section-kicker">SHOWCASE</span><h2>お気に入り</h2></div><span class="section-hint">カードの♡で登録できます</span></div><div id="showcase-grid" class="showcase-grid"><div class="empty-panel">お気に入りにした作品がここに並びます。</div></div></section>
+<section class="collection-section"><div class="section-title"><div><span class="section-kicker">ANIME INDEX</span><h2>所持カード</h2></div><div class="collection-controls"><select id="collection-filter" aria-label="図鑑の表示"><option value="all">すべて</option><option value="favorites">お気に入り</option><option value="new">最近入手</option></select><select id="rarity-filter" aria-label="レアリティで絞り込み"><option value="all">全レアリティ</option><option value="common">コモン</option><option value="uncommon">アンコモン</option><option value="rare">レア</option><option value="super_rare">スーパーレア</option><option value="ultra_rare">ウルトラレア</option><option value="legendary_rare">レジェンダリー</option><option value="mythic_rare">ミシック</option></select></div></div><div id="collection-grid" class="collection-grid"><div class="empty-panel">ゲストで開始してカードを集めよう。</div></div></section>
+</section>
+<section id="view-achievements" class="view">
+<div class="intro-row"><div><p class="eyebrow">COLLECTION MILESTONES</p><h1>実績</h1><p class="subcopy">遊んだ記録やコレクションの進み具合を確認できます。</p></div><div class="achievement-summary"><b id="achievement-unlocked">0</b><span> / <span id="achievement-total">0</span> 達成</span></div></div>
+<div id="achievement-grid" class="achievement-grid"><div class="empty-panel">実績データを読み込んでいます。</div></div>
+</section>
+</main>
+<footer class="footer"><a class="brand footer-brand" href="./"><span>ANI</span><b>MESIA</b></a><div><span>無料・無制限で楽しめるアニメコレクション</span><small>© 2026 ANIMESIA</small></div></footer>
+<dialog id="settings-dialog" class="settings-dialog"><form method="dialog"><div class="dialog-head"><div><span class="section-kicker">PREFERENCES</span><h2>設定</h2></div><button class="icon-button" aria-label="閉じる">×</button></div>
+<label class="setting-row"><span><b>効果音</b><small>カード開封・ボタン操作のサウンド</small></span><input id="sound-toggle" type="checkbox" checked></label>
+<label class="setting-row"><span><b>開封演出</b><small>パックとカードのアニメーション</small></span><input id="fx-toggle" type="checkbox" checked></label>
+<label class="setting-row"><span><b>結果の自動スクロール</b><small>引いたカードまで画面を移動</small></span><input id="scroll-toggle" type="checkbox" checked></label>
+<p class="settings-note">設定はこのブラウザに保存されます。効果音は本サイト用に生成したオリジナル音です。</p></form></dialog>
+<dialog id="card-dialog" class="card-dialog"><button id="card-dialog-close" class="dialog-close" aria-label="閉じる">×</button><div id="card-dialog-content"></div></dialog>
+<script type="module" src="./app.js"></script>
+</body></html>
