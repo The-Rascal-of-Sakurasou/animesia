@@ -186,3 +186,32 @@ button:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.25)}
 #machine-handle:disabled,#shake-machine:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:620px){.capsule-result{gap:12px;padding:12px;min-height:130px}.capsule-result-scene{width:112px;height:112px;flex-basis:112px}.capsule-result-shell{width:92px;height:92px}.capsule-result h3{font-size:14px}.capsule-result-info p{font-size:10px}.official-site-button{font-size:10px;padding:7px 10px}}
 @media(prefers-reduced-motion:reduce){.machine-broken,.capsule-mythic_rare{animation:none!important}.capsule-result-shell *,.capsule-result-art{transition:none!important}}
+
+/* Tap capsule to reveal a framed acrylic keychain */
+.capsule-result{display:flex;align-items:center;gap:18px;min-height:198px}
+.capsule-tap-target{border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;color:inherit;min-width:132px}
+.capsule-tap-target:focus-visible{outline:3px solid #2563eb;outline-offset:5px;border-radius:12px}
+.capsule-tap-hint{font-size:8px;letter-spacing:1.3px;font-weight:900;color:#89919d}
+.capsule-result.keychain-revealed .capsule-result-shell{animation:capsuleTapPop .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes capsuleTapPop{0%{transform:scale(1) rotate(0)}40%{transform:scale(1.16) rotate(-9deg)}100%{transform:scale(.92) rotate(5deg);opacity:.48}}
+.acrylic-keychain{--frame:#fff;--frame-shadow:#aeb7c3;position:relative;flex:0 0 142px;width:142px;height:180px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:14px 9px 8px;border-radius:13px;opacity:0;transform:translateY(28px) rotate(8deg) scale(.72);pointer-events:none;transition:opacity .32s,transform .5s cubic-bezier(.17,.8,.22,1);filter:drop-shadow(0 8px 7px #17253630)}
+.keychain-revealed .acrylic-keychain{opacity:1;transform:translateY(0) rotate(0) scale(1)}
+.keychain-ring{position:absolute;top:0;left:50%;transform:translateX(-50%);width:22px;height:22px;border:4px solid #b9c1ca;border-radius:50%;background:linear-gradient(135deg,#fff,#8d99a8);box-shadow:inset 0 1px 2px #fff,0 1px 3px #0003}
+.keychain-hole{position:absolute;top:19px;left:50%;transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:#f7f8fa;border:1px solid #aab3be;z-index:2}
+.keychain-frame{position:relative;width:100%;height:145px;padding:5px;border:5px solid var(--frame);border-radius:9px;background:linear-gradient(135deg,#fff9,#ffffff20);box-shadow:inset 0 0 0 1px #ffffffb8,0 0 0 1px var(--frame-shadow),0 5px 12px #0002;overflow:hidden}
+.keychain-frame:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,#ffffffa6 0%,transparent 25%,transparent 68%,#ffffff55 100%)}
+.keychain-art{width:100%;height:100%;overflow:hidden;border-radius:3px;background:#e9edf2;display:grid;place-items:center}
+.keychain-art img{width:100%;height:100%;object-fit:cover}
+.keychain-art.no-image{background:linear-gradient(145deg,#f9fafb,#dfe5ed);color:#8a95a4;font-size:9px;letter-spacing:1px;font-weight:900}
+.keychain-title{position:absolute;left:5px;right:5px;bottom:5px;padding:4px 3px;background:#111c;color:white;text-align:center;font-size:8px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1}
+.acrylic-keychain.rarity-common{--frame:#fff;--frame-shadow:#c4cbd4}
+.acrylic-keychain.rarity-uncommon{--frame:#26a65b;--frame-shadow:#126b38}
+.acrylic-keychain.rarity-rare{--frame:#2388df;--frame-shadow:#15579c}
+.acrylic-keychain.rarity-super_rare{--frame:#e33245;--frame-shadow:#9c1524}
+.acrylic-keychain.rarity-ultra_rare{--frame:#8847df;--frame-shadow:#4b1a9b}
+.acrylic-keychain.rarity-legendary_rare{--frame:#e4b32d;--frame-shadow:#91630b}
+.acrylic-keychain.rarity-mythic_rare{--frame:transparent;--frame-shadow:#a94fd1}
+.rarity-mythic_rare.acrylic-keychain .keychain-frame{border:5px solid transparent;background:linear-gradient(#fff,#fff) padding-box,conic-gradient(#ff4545,#ffb33d,#f7ed49,#48d978,#40c9ff,#7955ff,#e34ed8,#ff4545) border-box;animation:mythicRainbow 2.4s linear infinite}
+.keychain-instruction{font-size:10px!important;color:#8a8f99!important}
+@media(max-width:620px){.capsule-result{flex-wrap:wrap;gap:12px}.capsule-tap-target{min-width:100px}.acrylic-keychain{flex-basis:118px;width:118px;height:158px}.keychain-frame{height:125px}.capsule-result-info{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){.capsule-result.keychain-revealed .capsule-result-shell{animation:none}.acrylic-keychain{transition:none;transform:none}.keychain-revealed .acrylic-keychain{opacity:1}}
