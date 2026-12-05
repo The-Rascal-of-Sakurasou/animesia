@@ -60,7 +60,14 @@ function safeJSON(key,fallback){try{return JSON.parse(localStorage.getItem(key)|
 function readState(){const v=safeJSON(stateKey,{});return {points:Number(v.points)||0,pulls:Number(v.pulls)||0,secretMiniCount:Number(v.secretMiniCount)||0,collection:v.collection&&typeof v.collection==="object"?v.collection:{},history:Array.isArray(v.history)?v.history:[]}}
 let game=readState();
 let favorites=new Set(safeJSON(favoriteKey,[]));
-let settings={sound:true,fx:true,scroll:true,...safeJSON(settingsKey,{})};
+let settings={sound:true,fx:true,scroll:true,machineMood:"normal",...safeJSON(settingsKey,{})};
+const machineMoods=[
+ {id:"normal",label:"通常",quotes:["「今日の私は、いつもより回転がいい気がする。」","「中のカプセル？ 全員、無口です。」","「店員は休憩中です。たぶん。」","「ハンドルを回す前に、心の準備を。」","「本日の目標：一度も詰まらない。」","「さっきの音？ 仕様です。」","「カプセル同士の仲は良好です。たぶん。」","「私はただの機械。期待しないでください。」","「そのボタン、押すんですか。本当に？」","「今日のラッキーアイテムは、予備のネジ。」","「ミシック？ 私も見たことありません。」","「10連のあと、少しだけ休ませてください。」","「カプセルの気持ちは、カプセルにしか分からない。」","「さっきから店員がこっちを見ています。」","「メンテナンス記録？ ここにはありません。」","「回転には自信があります。方向は知りません。」"]},
+ {id:"salty",label:"塩対応",quotes:["「……何か用ですか。」","「回すんですね。止めませんけど。」","「期待値の話はやめましょう。」","「その顔、ミシック狙いですね。無理です。」","「私は機械です。察してください。」","「10連？ 欲張りですね。」","「はいはい、今日も営業中です。」","「カプセルにまで話しかけるんですか。」","「その運、どこで拾ったんです？」","「結果に文句？ 抽選担当にどうぞ。」","「休憩したいのは、こちらです。」","「……別に、喜んでません。」"]},
+ {id:"hype",label:"ハイテンション",quotes:["「いらっしゃいませええ！ 回転準備よし！」","「今日もカプセルが主役だああ！」","「その指で！ 伝説を回せええ！」","「10連！？ 景気がいいですねえ！」","「店員さん！ 拍手の準備を！」","「カプセル発進！ 気持ちだけは宇宙へ！」","「回転数なら誰にも負けません！」","「ミシック来い来い来い！ ……あ、確率は別です。」","「本日のテンション、上限突破！」","「次の一回に、全力の期待を！」","「カプセルたちもウォーミングアップ完了！」","「うおおお！ ……すみません、音量を下げます。」"]}
+];
+function currentMachineMood(){return machineMoods.find(x=>x.id===settings.machineMood)||machineMoods[0]}
+function refreshMachineMood(){const button=$("#machine-mood-toggle");if(button){button.textContent="性格："+currentMachineMood().label;button.setAttribute("aria-label","マシンの性格を変更。現在："+currentMachineMood().label)}}
 function saveGame(){localStorage.setItem(stateKey,JSON.stringify(game));$("#points-balance").textContent=game.points}
 function saveSettings(){localStorage.setItem(settingsKey,JSON.stringify(settings))}
 function setStatus(message,type=""){const el=$("#draw-message");el.textContent=message;el.className="status-line"+(type?" "+type:"")}
@@ -166,7 +173,6 @@ async function maybeMachineGag(){
  await wait(data.wait);machine.classList.remove("machine-sneeze");gag.remove();
 }
 
-const machineQuotes=["「今日の私は、いつもより回転がいい気がする。」","「中のカプセル？ 全員、無口です。」","「店員は休憩中です。たぶん。」","「ハンドルを回す前に、心の準備を。」","「本日の目標：一度も詰まらない。」","「さっきの音？ 仕様です。」","「カプセル同士の仲は良好です。たぶん。」","「私はただの機械。期待しないでください。」","「そのボタン、押すんですか。本当に？」","「今日のラッキーアイテムは、予備のネジ。」","「ミシック？ 私も見たことありません。」","「10連のあと、少しだけ休ませてください。」","「カプセルの気持ちは、カプセルにしか分からない。」","「さっきから店員がこっちを見ています。」","「メンテナンス記録？ ここにはありません。」","「回転には自信があります。方向は知りません。」"];
 const resultQuips={
  fresh:["新品の輝き。まだ誰にも開封されていない。","コレクションに新しい住人が増えました。","ようこそ。ここが今日からあなたの棚です。","カード本人は、かなり得意げです。","マシン「ちゃんと仕事しました。」"],
  duplicate:["マシン「前にもお会いしましたね。」","重複ではありません。推しの分身です。","ポイントに変換。本人は納得している……はず。","カード「また来ました。帰りません。」","マシン「顔パスになりました。」"],
@@ -176,7 +182,10 @@ const resultQuips={
 function pickResultQuip(item){const pool=item.rarity==="mythic_rare"?resultQuips.mythic:item.is_duplicate?resultQuips.duplicate:item.rarity==="legendary_rare"||item.rarity==="ultra_rare"?resultQuips.rare:resultQuips.fresh;return pool[Math.floor(Math.random()*pool.length)]}
 function setMachineVoice(message){const target=$("#machine-voice-text");if(target)target.textContent=message}
 function updateMachineVoice(item,duplicate){
- const lines=duplicate?["「あっ、さっきのカードですね。おかえりなさい。」","「重複ポイント、ちゃんとお渡ししました。」","「マシンは覚えています。あなたのことも。」"]:item.rarity==="mythic_rare"?["「……え？ ミシック？ ちょっと店長呼んできます。」","「本日の営業終了してもいいですか？」"]:item.rarity==="legendary_rare"||item.rarity==="ultra_rare"?["「今の、見ました？ 私も見ました。」","「店員が静かにガッツポーズしています。」"]:["「新しいカードが仲間入りしました。」","「いい仕事をした気がします。」","「次のカプセルも、たぶん大丈夫です。」"];
+ const mood=settings.machineMood||"normal";let lines;
+ if(mood==="salty")lines=duplicate?["「またですか。ポイントは渡しました。」","「顔なじみですね。喜ぶところですか？」","「カードの方が帰りたくなさそうです。」"]:item.rarity==="mythic_rare"?["「……えっ。今のは見なかったことにできません。」","「店長！ ちょっと来てください！ ……早く！」"]:["「出ました。以上です。」","「まあ、悪くないんじゃないですか。」","「次も回すんですね。止めませんけど。」];
+ else if(mood==="hype")lines=duplicate?["「再会だああ！ ポイントもプレゼント！」","「おかえりなさああい！ 常連さん！」"]:item.rarity==="mythic_rare"?["「ミシックだあああ！ 歴史的瞬間！」","「店長おお！ 今すぐ見に来てええ！」"]:["「新しい仲間が来たああ！」","「いい流れ！ 次も行きましょう！」","「カードもマシンも絶好調おお！」];
+ else lines=duplicate?["「あっ、さっきのカードですね。おかえりなさい。」","「重複ポイント、ちゃんとお渡ししました。」","「マシンは覚えています。あなたのことも。」"]:item.rarity==="mythic_rare"?["「……え？ ミシック？ ちょっと店長呼んできます。」","「本日の営業終了してもいいですか？」"]:item.rarity==="legendary_rare"||item.rarity==="ultra_rare"?["「今の、見ました？ 私も見ました。」","「店員が静かにガッツポーズしています。」"]:["「新しいカードが仲間入りしました。」","「いい仕事をした気がします。」","「次のカプセルも、たぶん大丈夫です。」];
  setMachineVoice(lines[Math.floor(Math.random()*lines.length)]);
 }
 function renderCapsuleResult(item){
@@ -354,7 +363,8 @@ async function draw(count){
  }catch(error){console.error("ANIMESIA draw error:",error);setStatus("抽選エラー: "+(error?.message||String(error)),"error")}
  finally{busy=false;$("#draw-one").disabled=machineBroken||!catalog.length;$("#draw-ten").disabled=machineBroken||!catalog.length}
 }
-$("#machine-voice-next")?.addEventListener("click",()=>{const current=$("#machine-voice-text")?.textContent;let next=machineQuotes[Math.floor(Math.random()*machineQuotes.length)];if(next===current)next=machineQuotes[(machineQuotes.indexOf(next)+1)%machineQuotes.length];setMachineVoice(next);playTone("tap")});
+$("#machine-voice-next")?.addEventListener("click",()=>{const quotes=currentMachineMood().quotes,current=$("#machine-voice-text")?.textContent;let next=quotes[Math.floor(Math.random()*quotes.length)];if(next===current)next=quotes[(quotes.indexOf(next)+1)%quotes.length];setMachineVoice(next);playTone("tap")});
+$("#machine-mood-toggle")?.addEventListener("click",()=>{const index=machineMoods.findIndex(x=>x.id===currentMachineMood().id);settings.machineMood=machineMoods[(index+1)%machineMoods.length].id;saveSettings();refreshMachineMood();setMachineVoice(currentMachineMood().quotes[0]);setStatus("マシンの性格を「"+currentMachineMood().label+"」に変更しました。抽選確率は変わりません。","success");playTone("tap")});
 $("#draw-one").addEventListener("click",()=>draw(1));$("#draw-ten").addEventListener("click",()=>draw(10));
 $("#machine-handle").addEventListener("click",()=>{if(!busy&&!machineBroken&&!machineLocked)void draw(1)});
 $("#shake-machine").addEventListener("click",async()=>{if(busy||machineBroken||machineLocked)return;if(registerShake())return;playTone("shake");await animateMachine("shake");playTone("shake");setStatus(shakeTimestamps.length>=3?"あと1回振るとマシンが壊れるかもしれません。":"画面内でカプセルを振っています。振りすぎ注意。",shakeTimestamps.length>=3?"error":"")});
@@ -420,7 +430,7 @@ function renderAchievements(){
  list.forEach(a=>{const card=document.createElement("article");card.className="achievement-card"+(a.done?" unlocked":"");const icon=document.createElement("div");icon.className="achievement-icon";icon.textContent=a.icon;const text=document.createElement("div"),h=document.createElement("h3"),p=document.createElement("p");h.textContent=a.name;p.textContent=a.desc;text.append(h,p);const state=document.createElement("span");state.className="achievement-state";state.textContent=a.done?"達成":Math.min(a.value,a.goal)+"/"+a.goal;card.append(icon,text,state);grid.append(card)});
 }
 function exportSave(){const payload={format:"ANIMESIA_SAVE",version:2,exported_at:new Date().toISOString(),game,favorites:[...favorites],settings};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="animesia-save.json";a.click();URL.revokeObjectURL(url);setStatus("バックアップファイルを作成しました。","success")}
-function importSave(file){const reader=new FileReader();reader.onload=()=>{try{const payload=JSON.parse(reader.result);if(payload.format!=="ANIMESIA_SAVE"||!payload.game||!payload.game.collection)throw new Error("ANIMESIAのバックアップファイルではありません。");if(!confirm("現在の図鑑・ポイントをバックアップの内容に置き換えます。よろしいですか？"))return;game={points:Number(payload.game.points)||0,pulls:Number(payload.game.pulls)||0,secretMiniCount:Number(payload.game.secretMiniCount)||0,collection:payload.game.collection,history:Array.isArray(payload.game.history)?payload.game.history:[]};secretMiniCount=game.secretMiniCount;favorites=new Set(Array.isArray(payload.favorites)?payload.favorites:[]);settings={sound:true,fx:true,scroll:true,...(payload.settings||{})};saveGame();localStorage.setItem(favoriteKey,JSON.stringify([...favorites]));saveSettings();syncCollection();$("#sound-toggle").checked=settings.sound;$("#sound-quick-toggle").textContent=settings.sound?"🔊":"🔇";$("#fx-toggle").checked=settings.fx;$("#scroll-toggle").checked=settings.scroll;setStatus("バックアップを読み込みました。","success")}catch(e){setStatus(e.message||"バックアップを読み込めませんでした。","error")}};reader.readAsText(file)}
+function importSave(file){const reader=new FileReader();reader.onload=()=>{try{const payload=JSON.parse(reader.result);if(payload.format!=="ANIMESIA_SAVE"||!payload.game||!payload.game.collection)throw new Error("ANIMESIAのバックアップファイルではありません。");if(!confirm("現在の図鑑・ポイントをバックアップの内容に置き換えます。よろしいですか？"))return;game={points:Number(payload.game.points)||0,pulls:Number(payload.game.pulls)||0,secretMiniCount:Number(payload.game.secretMiniCount)||0,collection:payload.game.collection,history:Array.isArray(payload.game.history)?payload.game.history:[]};secretMiniCount=game.secretMiniCount;favorites=new Set(Array.isArray(payload.favorites)?payload.favorites:[]);settings={sound:true,fx:true,scroll:true,...(payload.settings||{})};saveGame();localStorage.setItem(favoriteKey,JSON.stringify([...favorites]));saveSettings();syncCollection();$("#sound-toggle").checked=settings.sound;$("#sound-quick-toggle").textContent=settings.sound?"🔊":"🔇";$("#fx-toggle").checked=settings.fx;$("#scroll-toggle").checked=settings.scroll;refreshMachineMood();setStatus("バックアップを読み込みました。","success")}catch(e){setStatus(e.message||"バックアップを読み込めませんでした。","error")}};reader.readAsText(file)}
 $("#export-save").addEventListener("click",exportSave);$("#import-save").addEventListener("click",()=>$("#import-file").click());$("#import-file").addEventListener("change",e=>{if(e.target.files?.[0])importSave(e.target.files[0]);e.target.value=""});
 $("#sound-quick-toggle").addEventListener("click",()=>{settings.sound=!settings.sound;saveSettings();$("#sound-toggle").checked=settings.sound;$("#sound-quick-toggle").textContent=settings.sound?"🔊":"🔇";if(settings.sound)playTone("favorite")});
 $("#settings-open").addEventListener("click",()=>{$("#sound-toggle").checked=settings.sound;$("#fx-toggle").checked=settings.fx;$("#scroll-toggle").checked=settings.scroll;$("#settings-dialog").showModal();playTone("tap")});
