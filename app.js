@@ -73,6 +73,31 @@ function playTone(kind="tap"){
  const now=audioContext.currentTime,o=audioContext.createOscillator(),g=audioContext.createGain();o.connect(g);g.connect(audioContext.destination);o.type=p[3];o.frequency.setValueAtTime(p[0],now);o.frequency.exponentialRampToValueAtTime(p[1],now+p[2]);g.gain.setValueAtTime(p[4],now);g.gain.exponentialRampToValueAtTime(.001,now+p[2]);o.start(now);o.stop(now+p[2]);
  }catch(e){}
 }
+function playRaritySound(rarity){
+ if(!settings.sound)return;
+ const patterns={
+  common:{notes:[440,554],wave:"sine",step:.105,duration:.13,volume:.035},
+  uncommon:{notes:[523,659,784],wave:"sine",step:.09,duration:.15,volume:.038},
+  rare:{notes:[392,523,659,784],wave:"triangle",step:.105,duration:.19,volume:.043},
+  super_rare:{notes:[523,659,784,1047],wave:"triangle",step:.11,duration:.22,volume:.047},
+  ultra_rare:{notes:[440,554,659,880,1109],wave:"sine",step:.105,duration:.24,volume:.05},
+  legendary_rare:{notes:[523,659,784,988,1175,1568],wave:"triangle",step:.115,duration:.28,volume:.052},
+  mythic_rare:{notes:[523,659,784,1047,1319,1568,2093],wave:"sine",step:.105,duration:.3,volume:.055}
+ };
+ try{
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  audioContext ||= new C();if(audioContext.state==="suspended")audioContext.resume();
+  const p=patterns[rarity]||patterns.common,now=audioContext.currentTime;
+  p.notes.forEach((hz,i)=>{
+   const start=now+i*p.step,o=audioContext.createOscillator(),g=audioContext.createGain();
+   o.type=p.wave;o.frequency.setValueAtTime(hz,start);
+   g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(p.volume,start+.014);
+   g.gain.exponentialRampToValueAtTime(.0001,start+p.duration);
+   o.connect(g);g.connect(audioContext.destination);o.start(start);o.stop(start+p.duration+.01);
+  });
+ }catch(e){}
+}
+
 function renderCard(item,opts={}){
  const id=String(item.work_id??item.id),fav=favorites.has(id),card=document.createElement("article");card.className="anime-card rarity-"+item.rarity;card.dataset.workId=id;
  const art=document.createElement("div");art.className="card-art";
@@ -117,20 +142,29 @@ async function refreshCatalog(){
 }
 function updateOdds(){const host=$(".odds-list");if(host)host.querySelectorAll("div").forEach(row=>row.hidden=false)}
 function animateMachine(kind="shake"){return new Promise(resolve=>{const machine=$(".gacha-machine");if(!machine){resolve();return}machine.classList.remove("machine-shaking","machine-turning");void machine.offsetWidth;if(!settings.fx){resolve();return}machine.classList.add(kind==="turn"?"machine-turning":"machine-shaking");setTimeout(()=>{machine.classList.remove("machine-shaking","machine-turning");resolve()},kind==="turn"?560:430)})}
-async function revealCapsule(rarity){const capsule=$("#capsule-display");if(!capsule)return;capsule.className="capsule capsule-"+rarity+" capsule-revealing";capsule.querySelector(".capsule-inner").textContent="✦";playTone("drop");await wait(settings.fx?420:0);capsule.classList.remove("capsule-revealing");playTone(["super_rare","ultra_rare","legendary_rare","mythic_rare"].includes(rarity)?"rare":"pop")}
+async function revealCapsule(rarity){const capsule=$("#capsule-display");if(!capsule)return;capsule.className="capsule capsule-"+rarity+" capsule-revealing";capsule.querySelector(".capsule-inner").textContent="✦";playTone("drop");await wait(settings.fx?420:0);capsule.classList.remove("capsule-revealing");}
 async function ejectCapsule(rarity){if(!settings.fx){playTone("drop");return}const machine=$(".gacha-machine");if(!machine)return;const display=$("#capsule-display");const flight=document.createElement("div");flight.className="capsule capsule-"+rarity+" capsule-flight";flight.setAttribute("aria-hidden","true");flight.innerHTML='<span class="capsule-top"></span><span class="capsule-bottom"></span><span class="capsule-seam"></span><span class="capsule-gloss"></span><span class="capsule-inner">✦</span>';if(display)display.style.opacity="0";machine.append(flight);playTone("drop");await wait(760);flight.remove();if(display){display.className="capsule capsule-idle";display.querySelector(".capsule-inner").textContent="?";display.style.opacity=""}}
 
 async function maybeMachineGag(){
- const machine=$(".gacha-machine");if(!machine||!settings.fx||Math.random()>.035)return;
- const roll=Math.random();const gag=document.createElement("div");gag.className="machine-gag";
- if(roll<.013){
-  gag.classList.add("gag-sneeze");gag.innerHTML='<strong>へくしっ！</strong><span>マシンがくしゃみをした</span>';machine.append(gag);machine.classList.add("machine-sneeze");playTone("tap");setStatus("マシンがくしゃみ！カプセルは無事でした。","success");await wait(780);machine.classList.remove("machine-sneeze");
- }else if(roll<.026){
-  gag.classList.add("gag-jam");gag.innerHTML='<strong>渋滞中</strong><span>カプセルたちが出口で会議しています</span><i>●</i><i>●</i><i>●</i>';machine.append(gag);playTone("tap");setStatus("カプセル渋滞発生。議題は「誰が先に出るか」。","success");await wait(920);
- }else{
-  gag.classList.add("gag-confetti");gag.innerHTML='<strong>超・大当たり！！</strong><span>……演出担当のフライングでした。</span><div class="gag-confetti-bits"></div>';machine.append(gag);playTone("rare");setStatus("派手な演出が先走りました。抽選結果は変わりません。","success");await wait(850);
- }
- gag.remove();
+ const machine=$(".gacha-machine");if(!machine||!settings.fx||Math.random()>.085)return;
+ const roll=Math.random(),gag=document.createElement("div");gag.className="machine-gag";
+ const bits=[
+  {limit:.012,cls:"gag-sneeze",title:"へくしっ！",line:"マシンがくしゃみをした",status:"マシンがくしゃみ！カプセルは無事でした。",wait:780},
+  {limit:.024,cls:"gag-jam",title:"出口で会議中",line:"議題：誰が先に出るか",status:"カプセル渋滞発生。議長は一番奥のカプセルです。",wait:900},
+  {limit:.036,cls:"gag-confetti",title:"超・大当たり！！",line:"……演出担当のフライングでした。",status:"派手な演出が先走りました。抽選結果は変わりません。",wait:850},
+  {limit:.048,cls:"gag-audit",title:"抜き打ち検品",line:"カプセル「中身は秘密です」",status:"検品担当がカプセルに言い負かされました。",wait:820},
+  {limit:.060,cls:"gag-meeting",title:"緊急スタッフ会議",line:"議題：今日も回される件について",status:"マシン内部で労使交渉が始まりました。",wait:1050},
+  {limit:.071,cls:"gag-reverse",title:"逆回転！？",line:"マシン「今のはリハーサルです」",status:"ハンドルが一瞬だけ反省しました。抽選結果は通常どおりです。",wait:780},
+  {limit:.079,cls:"gag-silence",title:"…………",line:"カプセルたちは目をそらしている",status:"マシンと気まずい沈黙が流れました。",wait:1000},
+  {limit:1,cls:"gag-inspection",title:"店員が確認中",line:"店員「その演出、昨日も見ました」",status:"店員から演出の使い回しを指摘されました。",wait:900}
+ ];
+ const data=bits.find(x=>roll<x.limit)||bits[bits.length-1];
+ gag.classList.add(data.cls);
+ const strong=document.createElement("strong"),span=document.createElement("span");
+ strong.textContent=data.title;span.textContent=data.line;gag.append(strong,span);machine.append(gag);
+ playTone(data.cls==="gag-confetti"?"rare":"tap");setStatus(data.status,"success");
+ if(data.cls==="gag-sneeze")machine.classList.add("machine-sneeze");
+ await wait(data.wait);machine.classList.remove("machine-sneeze");gag.remove();
 }
 function renderCapsuleResult(item){
  const result=document.createElement("article");result.className="capsule-result rarity-"+item.rarity;
@@ -265,7 +299,7 @@ async function draw(count){
  busy=true;$("#draw-one").disabled=true;$("#draw-ten").disabled=true;$("#results").replaceChildren();
  try{playTone("pack");setStatus("カプセルマシンが妙に張り切っています…");let dupes=0,earned=0;
   for(let i=0;i<count;i++){
-   const work=chooseWork(pool);playTone("shake");await animateMachine("turn");await revealCapsule(work.rarity);await ejectCapsule(work.rarity);await maybeMachineGag();
+   const work=chooseWork(pool);playTone("shake");await animateMachine("turn");await revealCapsule(work.rarity);await ejectCapsule(work.rarity);playRaritySound(work.rarity);await maybeMachineGag();
    const id=String(work.id),existing=game.collection[id],duplicate=!!existing,reward=duplicate?(duplicateRewards[work.rarity]||0):0;
    game.pulls++;if(duplicate){existing.copies++;existing.last_obtained_at=new Date().toISOString();dupes++}else{game.collection[id]={copies:1,first_obtained_at:new Date().toISOString(),last_obtained_at:new Date().toISOString()}}
    if(reward){game.points+=reward;earned+=reward}
