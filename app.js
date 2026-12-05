@@ -39,16 +39,32 @@ function toggleFavorite(id){const key=String(id);favorites.has(key)?favorites.de
 function openCard(item){const target=$("#card-dialog-content");target.replaceChildren(renderCard(item,{showFavorite:true}));const d=$("#card-dialog");if(!d.open)d.showModal()}
 function setView(view){$$(".view").forEach(el=>el.classList.toggle("active-view",el.id==="view-"+view));$$(".nav-tab").forEach(el=>el.classList.toggle("active",el.dataset.view===view));if(view==="collection")renderCollection();if(view==="achievements")renderAchievements();window.scrollTo({top:0,behavior:settings.fx?"smooth":"auto"})}
 $$(".nav-tab").forEach(btn=>btn.addEventListener("click",()=>{playTone("tap");setView(btn.dataset.view)}));
-function setSelectedPack(pack){selectedPack=pack;$$(".pack-card").forEach(c=>c.classList.toggle("selected",c.dataset.pack===pack));$("#selected-pack-title").textContent=packNames[pack]||"全作品パック";$("#selected-pack-description").textContent=pack==="all"?"すべての登録作品からランダムに登場。":pack+"ジャンルの登録作品からランダムに登場。";playTone("tap")}
+function setSelectedPack(pack){selectedPack=pack;$(".pack-card").forEach(c=>c.classList.toggle("selected",c.dataset.pack===pack));$("#selected-pack-title").textContent=packNames[pack]||"全作品パック";$("#selected-pack-description").textContent=pack==="all"?"すべての登録作品からランダムに登場。":pack+"ジャンルの登録作品からランダムに登場。";playTone("tap");updateOdds()}
 $$(".pack-card").forEach(btn=>btn.addEventListener("click",()=>setSelectedPack(btn.dataset.pack)));
 async function ensureUser(){const {data:{user}}=await supabase.auth.getUser();if(user){currentUser=user;return user}const {data,error}=await supabase.auth.signInAnonymously();if(error)throw new Error("ゲストデータを作成できません。Supabaseの匿名ログイン設定を確認してください。");currentUser=data.user;return data.user}
 async function refreshProfile(){if(!currentUser)return;const {data}=await supabase.from("profiles").select("points").eq("id",currentUser.id).maybeSingle();$("#points-balance").textContent=data?.points??0}
 async function refreshCatalogCount(){const {count,error}=await supabase.from("anime_works").select("*",{count:"exact",head:true}).eq("is_active",true);if(error){setStatus("作品データを読み込めません。設定を確認してください。","error");return}$("#catalog-count").textContent=count||0;setStatus((count||0).toLocaleString("ja-JP")+"作品を登録済み · 無料・回数制限なし","success")}
+async function updateOdds(){
+ const weights=[["common",30],["uncommon",24],["rare",20],["super_rare",16],["ultra_rare",8],["legendary_rare",5],["mythic_rare",1]];
+ let query=supabase.from("anime_works").select("rarity").eq("is_active",true);
+ if(selectedPack!=="all")query=query.eq("genre",selectedPack);
+ const {data,error}=await query;
+ const host=$(".odds-list");host.replaceChildren();
+ if(error||!data?.length){host.innerHTML='<div class="empty-panel">このパックには作品がありません。</div>';return}
+ const available=new Set(data.map(x=>x.rarity));
+ const total=weights.filter(x=>available.has(x[0])).reduce((sum,x)=>sum+x[1],0);
+ weights.filter(x=>available.has(x[0])).forEach(([rarity,weight])=>{
+  const row=document.createElement("div"),dot=document.createElement("i"),label=document.createElement("span"),rate=document.createElement("b");
+  dot.className="rarity-dot "+({common:"r-common",uncommon:"r-uncommon",rare:"r-rare",super_rare:"r-sr",ultra_rare:"r-ur",legendary_rare:"r-lr",mythic_rare:"r-mr"}[rarity]);
+  label.textContent=rarityNames[rarity];rate.textContent=(weight/total*100).toFixed(1)+"%";row.append(dot,label,rate);host.append(row);
+ });
+ $(".odds-heading span").textContent=selectedPack==="all"?"全作品パックの排出率":"このパック内の排出率（対象レアリティで再配分）";
+}
 function playPackAnimation(){return new Promise(resolve=>{if(!settings.fx){resolve();return}const p=$("#pack-visual");p.classList.remove("opening");void p.offsetWidth;p.classList.add("opening");setTimeout(()=>{p.classList.remove("opening");resolve()},620)})}
 async function draw(count){
- if(busy)return;busy=true;$("#draw-one").disabled=true;$("#draw-ten").disabled=true;$("#results").replaceChildren();
+ if(busy)return;busy=true;$("#draw-one").disabled=true;$("#draw-ten").disabled=true;$("#results").replaceChildren();playTone("pack");
  try{
-  await ensureUser();playTone("pack");setStatus("パックを開封しています…");await playPackAnimation();let dupes=0,earned=0;
+  await ensureUser();setStatus("パックを開封しています…");await playPackAnimation();let dupes=0,earned=0;
   for(let i=0;i<count;i++){
    const params={p_genre:selectedPack==="all"?null:selectedPack};const {data,error}=await supabase.rpc("draw_animesia_gacha",params);if(error)throw error;
    const item=Array.isArray(data)?data[0]:data;if(!item)throw new Error("カードを取得できませんでした.");
@@ -95,7 +111,7 @@ $("#scroll-toggle").addEventListener("change",e=>{settings.scroll=e.target.check
 $("#card-dialog-close").addEventListener("click",()=>$("#card-dialog").close());
 $("#card-dialog").addEventListener("click",e=>{if(e.target===$("#card-dialog"))$("#card-dialog").close()});
 async function init(){
- $("#sound-toggle").checked=settings.sound;$("#fx-toggle").checked=settings.fx;$("#scroll-toggle").checked=settings.scroll;await refreshCatalogCount();
+ $("#sound-toggle").checked=settings.sound;$("#fx-toggle").checked=settings.fx;$("#scroll-toggle").checked=settings.scroll;await refreshCatalogCount();await updateOdds();
  try{await ensureUser();await loadCollection();await refreshProfile()}catch(error){setStatus(error.message,"error")}
 }
 init();
