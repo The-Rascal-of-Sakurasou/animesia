@@ -97,6 +97,7 @@ async function draw(count) {
     }
     const duplicates = pulled.filter((item) => item.is_duplicate).length;
     setMessage(`${pulled.length}回引きました。重複 ${duplicates}件`, "success");
+    await updateAccount();
     await loadCollection();
   } catch (error) {
     setMessage(error.message || "ガチャに失敗しました。時間をおいて再度お試しください。", "error");
@@ -163,5 +164,4 @@ $("#login-button").addEventListener("click", async () => {
   }
 });
 
-supabase.auth.onAuthStateChange(() => updateAccount());
 updateAccount();
