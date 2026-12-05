@@ -37,7 +37,7 @@ function renderCard(item,opts={}){
  info.append(title,genres,meta,sub,actions);card.append(art,info);card.addEventListener("click",()=>openCard(item));return card;
 }
 function toggleFavorite(id){const key=String(id);favorites.has(key)?favorites.delete(key):favorites.add(key);localStorage.setItem(favoriteKey,JSON.stringify([...favorites]));renderShowcase();renderCollection()}
-function openCard(item){const target=$("#card-dialog-content");const card=renderCard(item,{showFavorite:true});const note=document.createElement("div");note.className="rarity-note";const score=document.createElement("b");score.textContent="ANIMESIA評価スコア："+(item.rarity_score??"未評価")+"/100";const reason=document.createElement("p");reason.textContent=item.rarity_reason||"評価理由は未登録です。";note.append(score,reason);const meta=document.createElement("div");meta.className="work-metadata";const rows=[["公開年",item.release_year?String(item.release_year)+"年":null],["形式",item.format==="TV"?"TVアニメ":item.format==="MOVIE"?"劇場版":item.format],["制作会社",Array.isArray(item.studios)&&item.studios.length?item.studios.join("・"):null],["ジャンル",Array.isArray(item.genres)&&item.genres.length?item.genres.join("・"):(item.genre&&item.genre!=="未分類"?item.genre:null)],["テーマ",Array.isArray(item.themes)&&item.themes.length?item.themes.join("・"):null],["属性",Array.isArray(item.attributes)&&item.attributes.length?item.attributes.join("・"):null],["対象層",Array.isArray(item.demographics)&&item.demographics.length?item.demographics.join("・"):null]];rows.filter(x=>x[1]).forEach(([k,v])=>{const line=document.createElement("p");const b=document.createElement("b");b.textContent=k+"：";line.append(b,document.createTextNode(v));meta.append(line)});if(item.official_url){const link=document.createElement("a");link.href=item.official_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="公式作品サイト";meta.append(link)}note.append(meta);target.replaceChildren(card,note);const d=$("#card-dialog");if(!d.open)d.showModal()}
+function openCard(item){const target=$("#card-dialog-content");const card=renderCard(item,{showFavorite:true});const note=document.createElement("div");note.className="rarity-note";const score=document.createElement("b");score.textContent="ANIMESIA評価スコア："+(item.rarity_score??"未評価")+"/100";const reason=document.createElement("p");reason.textContent=item.rarity_reason||"評価理由は未登録です。";note.append(score,reason);const meta=document.createElement("div");meta.className="work-metadata";const rows=[["公開年",item.release_year?String(item.release_year)+"年":null],["形式",item.format==="TV"?"TVアニメ":item.format==="MOVIE"?"劇場版":item.format],["制作会社",Array.isArray(item.studios)&&item.studios.length?item.studios.join("・"):null],["ジャンル",Array.isArray(item.genres)&&item.genres.length?item.genres.join("・"):(item.genre&&item.genre!=="未分類"?item.genre:null)],["テーマ",Array.isArray(item.themes)&&item.themes.length?item.themes.join("・"):null],["属性",Array.isArray(item.attributes)&&item.attributes.length?item.attributes.join("・"):null],["対象層",Array.isArray(item.demographics)&&item.demographics.length?item.demographics.join("・"):null]];rows.filter(x=>x[1]).forEach(([k,v])=>{const line=document.createElement("p");const b=document.createElement("b");b.textContent=k+"：";line.append(b,document.createTextNode(v));meta.append(line)});if(item.official_url){const link=document.createElement("a");link.className="official-site-button";link.href=item.official_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="公式サイトを見る";meta.append(link)}else{const missing=document.createElement("span");missing.className="official-site-missing";missing.textContent="公式サイト未登録";meta.append(missing)}note.append(meta);target.replaceChildren(card,note);const d=$("#card-dialog");if(!d.open)d.showModal()}
 function setView(view){$$(".view").forEach(el=>el.classList.toggle("active-view",el.id==="view-"+view));$$(".nav-tab").forEach(el=>el.classList.toggle("active",el.dataset.view===view));if(view==="collection")renderCollection();if(view==="achievements")renderAchievements();window.scrollTo({top:0,behavior:settings.fx?"smooth":"auto"})}
 $$(".nav-tab").forEach(btn=>btn.addEventListener("click",()=>{playTone("tap");setView(btn.dataset.view)}));
 function currentPool(){return catalog;}
@@ -66,29 +66,75 @@ async function refreshCatalog(){
 }
 function updateOdds(){const host=$(".odds-list");if(host)host.querySelectorAll("div").forEach(row=>row.hidden=false)}
 function animateMachine(kind="shake"){return new Promise(resolve=>{const machine=$(".gacha-machine");if(!machine){resolve();return}machine.classList.remove("machine-shaking","machine-turning");void machine.offsetWidth;if(!settings.fx){resolve();return}machine.classList.add(kind==="turn"?"machine-turning":"machine-shaking");setTimeout(()=>{machine.classList.remove("machine-shaking","machine-turning");resolve()},kind==="turn"?560:430)})}
-async function revealCapsule(rarity){const capsule=$("#capsule-display");if(!capsule)return;capsule.className="capsule capsule-"+rarity+" capsule-revealing";capsule.querySelector(".capsule-inner").textContent="✦";playTone("drop");await wait(settings.fx?260:0);capsule.classList.remove("capsule-revealing");playTone(["ultra_rare","legendary_rare","mythic_rare"].includes(rarity)?"rare":"pop")}
+async function revealCapsule(rarity){const capsule=$("#capsule-display");if(!capsule)return;capsule.className="capsule capsule-"+rarity+" capsule-revealing";capsule.querySelector(".capsule-inner").textContent="✦";playTone("drop");await wait(settings.fx?580:0);capsule.classList.remove("capsule-revealing");playTone(["super_rare","ultra_rare","legendary_rare","mythic_rare"].includes(rarity)?"rare":"pop")}
+function renderCapsuleResult(item){
+ const result=document.createElement("article");result.className="capsule-result rarity-"+item.rarity;
+ const scene=document.createElement("div");scene.className="capsule-result-scene";
+ const shell=document.createElement("div");shell.className="capsule-result-shell capsule-"+item.rarity;
+ const art=document.createElement("div");art.className="capsule-result-art";
+ if(item.image_url){const img=document.createElement("img");img.src=item.image_url;img.alt=item.title_ja+" キービジュアル";img.loading="lazy";img.onerror=()=>{img.remove();art.classList.add("no-image")};art.append(img)}
+ else{art.classList.add("no-image");const placeholder=document.createElement("span");placeholder.textContent="ANIMESIA";art.append(placeholder)}
+ const top=document.createElement("span");top.className="capsule-top";
+ const bottom=document.createElement("span");bottom.className="capsule-bottom";
+ const seam=document.createElement("span");seam.className="capsule-seam";
+ const gloss=document.createElement("span");gloss.className="capsule-gloss";
+ const mark=document.createElement("span");mark.className="capsule-inner";mark.textContent="✦";
+ shell.append(art,top,bottom,seam,gloss,mark);scene.append(shell);
+ const info=document.createElement("div");info.className="capsule-result-info";
+ const tier=document.createElement("span");tier.className="capsule-result-rarity";tier.textContent=rarityNames[item.rarity]||item.rarity;
+ const title=document.createElement("h3");title.textContent=item.title_ja;
+ const sub=document.createElement("p");sub.textContent=item.is_duplicate?"重複 · "+(item.copies||"")+"枚目 / +"+(item.points_awarded||0)+" pt":"NEW · コレクションに追加";
+ info.append(tier,title,sub);
+ if(item.official_url){const link=document.createElement("a");link.className="official-site-button";link.href=item.official_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="公式サイトを見る";link.addEventListener("click",event=>event.stopPropagation());info.append(link)}
+ else{const missing=document.createElement("span");missing.className="official-site-missing";missing.textContent="公式サイト未登録";info.append(missing)}
+ result.append(scene,info);result.addEventListener("click",()=>openCard(item));return result;
+}
+let shakeTimestamps=[],machineBroken=false;
+function playSiren(){
+ if(!settings.sound)return;
+ try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audioContext ||= new C();if(audioContext.state==="suspended")audioContext.resume();const now=audioContext.currentTime;
+  for(let i=0;i<8;i++){const start=now+i*.19,o=audioContext.createOscillator(),g=audioContext.createGain();o.type="square";o.frequency.setValueAtTime(i%2?980:620,start);g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(.075,start+.015);g.gain.setValueAtTime(.075,start+.11);g.gain.exponentialRampToValueAtTime(.0001,start+.16);o.connect(g);g.connect(audioContext.destination);o.start(start);o.stop(start+.17)}
+ }catch(e){}
+}
+async function breakMachine(){
+ if(machineBroken)return;machineBroken=true;const machine=$(".gacha-machine");machine.classList.add("machine-broken");
+ $("#shake-machine").disabled=true;$("#machine-handle").disabled=true;$("#draw-one").disabled=true;$("#draw-ten").disabled=true;
+ setStatus("ガガガガッ！ 振りすぎです。マシンが故障しました。","error");playSiren();
+ await wait(4600);machine.classList.remove("machine-broken");machineBroken=false;$("#shake-machine").disabled=false;$("#machine-handle").disabled=false;
+ $("#draw-one").disabled=!catalog.length;$("#draw-ten").disabled=!catalog.length;
+ setStatus("マシン復旧。何事もなかったように営業を再開しました。","success");
+}
+function registerShake(){
+ const now=Date.now();shakeTimestamps=shakeTimestamps.filter(t=>now-t<2800);shakeTimestamps.push(now);
+ if(shakeTimestamps.length>=4){shakeTimestamps=[];void breakMachine();return true}
+ return false;
+}
 function playPackAnimation(){return animateMachine("turn")}
 function syncCollection(){collectionRows=Object.entries(game.collection).map(([id,record])=>{const work=catalog.find(x=>String(x.id)===String(id));return work?{...work,work_id:work.id,copies:record.copies,last_obtained_at:record.last_obtained_at}:null}).filter(Boolean).sort((a,b)=>new Date(b.last_obtained_at||0)-new Date(a.last_obtained_at||0));$("#collection-count").textContent=collectionRows.length;$("#points-balance").textContent=game.points;renderCollection();renderShowcase()}
 async function draw(count){
- if(busy)return;const pool=currentPool();if(!catalog.length){setStatus("作品データを読み込めていません。再読み込みしてください。","error");return}
+ if(busy||machineBroken)return;const pool=currentPool();if(!catalog.length){setStatus("作品データを読み込めていません。再読み込みしてください。","error");return}
  busy=true;$("#draw-one").disabled=true;$("#draw-ten").disabled=true;$("#results").replaceChildren();
- try{playTone("pack");setStatus("カプセルマシンを回しています…");let dupes=0,earned=0;
+ try{playTone("pack");setStatus("カプセルマシンが妙に張り切っています…");let dupes=0,earned=0;
   for(let i=0;i<count;i++){
    const work=chooseWork(pool);playTone("shake");await animateMachine("turn");await revealCapsule(work.rarity);
    const id=String(work.id),existing=game.collection[id],duplicate=!!existing,reward=duplicate?(duplicateRewards[work.rarity]||0):0;
    game.pulls++;if(duplicate){existing.copies++;existing.last_obtained_at=new Date().toISOString();dupes++}else{game.collection[id]={copies:1,first_obtained_at:new Date().toISOString(),last_obtained_at:new Date().toISOString()}}
    if(reward){game.points+=reward;earned+=reward}
+   const resultItem={...work,work_id:work.id,is_duplicate:duplicate,copies:game.collection[id].copies,points_awarded:reward};
    game.history.unshift({work_id:work.id,rarity:work.rarity,is_duplicate:duplicate,points_awarded:reward,at:new Date().toISOString()});if(game.history.length>500)game.history.length=500;
-   $("#results").append(renderCard({...work,work_id:work.id,is_duplicate:duplicate,copies:game.collection[id].copies,points_awarded:reward},{isNew:!duplicate}));if(settings.fx&&i<count-1)await wait(100);
+   const capsuleResult=renderCapsuleResult(resultItem);$("#results").append(capsuleResult);
+   if(settings.fx){await wait(70);capsuleResult.classList.add("is-opening");await wait(620)}
+   else{capsuleResult.classList.add("is-opening")}
+   if(i<count-1)await wait(100);
   }
-  saveGame();syncCollection();setStatus(count+"回まわしました · NEW "+(count-dupes)+"枚 · 重複 "+dupes+"枚 · +"+earned+" pt","success");
+  saveGame();syncCollection();setStatus(count+"回排出 · NEW "+(count-dupes)+"作品 · 重複 "+dupes+"作品 · +"+earned+" pt","success");
   if(settings.scroll)$("#results").scrollIntoView({behavior:settings.fx?"smooth":"auto",block:"nearest"});
  }catch(error){console.error("ANIMESIA draw error:",error);setStatus("抽選エラー: "+(error?.message||String(error)),"error")}
- finally{busy=false;$("#draw-one").disabled=false;$("#draw-ten").disabled=false}
+ finally{busy=false;$("#draw-one").disabled=machineBroken||!catalog.length;$("#draw-ten").disabled=machineBroken||!catalog.length}
 }
 $("#draw-one").addEventListener("click",()=>draw(1));$("#draw-ten").addEventListener("click",()=>draw(10));
-$("#machine-handle").addEventListener("click",()=>{if(!busy){playTone("shake");animateMachine("turn")}});
-$("#shake-machine").addEventListener("click",async()=>{if(busy)return;playTone("shake");await animateMachine("shake");playTone("shake")});
+$("#machine-handle").addEventListener("click",()=>{if(!busy&&!machineBroken){playTone("shake");void animateMachine("turn")}});
+$("#shake-machine").addEventListener("click",async()=>{if(busy||machineBroken)return;if(registerShake())return;playTone("shake");await animateMachine("shake");playTone("shake");setStatus(shakeTimestamps.length>=3?"あと1回振るとマシンが壊れるかもしれません。":"画面内でカプセルを振っています。振りすぎ注意。",shakeTimestamps.length>=3?"error":"")});
 $("#clear-results").addEventListener("click",()=>{$("#results").innerHTML='<div class="empty-panel">ガチャを引くと、ここにカードが表示されます。</div>';playTone("tap")});
 function renderShowcase(){const grid=$("#showcase-grid");grid.replaceChildren();const items=collectionRows.filter(x=>favorites.has(String(x.work_id))).slice(0,8);if(!items.length){grid.innerHTML='<div class="empty-panel">お気に入りにした作品がここに並びます。</div>';return}items.forEach(item=>grid.append(renderCard(item,{showFavorite:true})))}
 function renderCollection(){
