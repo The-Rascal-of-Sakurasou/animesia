@@ -183,9 +183,9 @@ function pickResultQuip(item){const pool=item.rarity==="mythic_rare"?resultQuips
 function setMachineVoice(message){const target=$("#machine-voice-text");if(target)target.textContent=message}
 function updateMachineVoice(item,duplicate){
  const mood=settings.machineMood||"normal";let lines;
- if(mood==="salty")lines=duplicate?["「またですか。ポイントは渡しました。」","「顔なじみですね。喜ぶところですか？」","「カードの方が帰りたくなさそうです。」"]:item.rarity==="mythic_rare"?["「……えっ。今のは見なかったことにできません。」","「店長！ ちょっと来てください！ ……早く！」"]:["「出ました。以上です。」","「まあ、悪くないんじゃないですか。」","「次も回すんですね。止めませんけど。」];
- else if(mood==="hype")lines=duplicate?["「再会だああ！ ポイントもプレゼント！」","「おかえりなさああい！ 常連さん！」"]:item.rarity==="mythic_rare"?["「ミシックだあああ！ 歴史的瞬間！」","「店長おお！ 今すぐ見に来てええ！」"]:["「新しい仲間が来たああ！」","「いい流れ！ 次も行きましょう！」","「カードもマシンも絶好調おお！」];
- else lines=duplicate?["「あっ、さっきのカードですね。おかえりなさい。」","「重複ポイント、ちゃんとお渡ししました。」","「マシンは覚えています。あなたのことも。」"]:item.rarity==="mythic_rare"?["「……え？ ミシック？ ちょっと店長呼んできます。」","「本日の営業終了してもいいですか？」"]:item.rarity==="legendary_rare"||item.rarity==="ultra_rare"?["「今の、見ました？ 私も見ました。」","「店員が静かにガッツポーズしています。」"]:["「新しいカードが仲間入りしました。」","「いい仕事をした気がします。」","「次のカプセルも、たぶん大丈夫です。」];
+ if(mood==="salty")lines=duplicate?["「またですか。ポイントは渡しました。」","「顔なじみですね。喜ぶところですか？」","「カードの方が帰りたくなさそうです。」"]:item.rarity==="mythic_rare"?["「……えっ。今のは見なかったことにできません。」","「店長！ ちょっと来てください！ ……早く！」"]:["「出ました。以上です。」","「まあ、悪くないんじゃないですか。」","「次も回すんですね。止めませんけど。」"];
+ else if(mood==="hype")lines=duplicate?["「再会だああ！ ポイントもプレゼント！」","「おかえりなさああい！ 常連さん！」"]:item.rarity==="mythic_rare"?["「ミシックだあああ！ 歴史的瞬間！」","「店長おお！ 今すぐ見に来てええ！」"]:["「新しい仲間が来たああ！」","「いい流れ！ 次も行きましょう！」","「カードもマシンも絶好調おお！」"];
+ else lines=duplicate?["「あっ、さっきのカードですね。おかえりなさい。」","「重複ポイント、ちゃんとお渡ししました。」","「マシンは覚えています。あなたのことも。」"]:item.rarity==="mythic_rare"?["「……え？ ミシック？ ちょっと店長呼んできます。」","「本日の営業終了してもいいですか？」"]:item.rarity==="legendary_rare"||item.rarity==="ultra_rare"?["「今の、見ました？ 私も見ました。」","「店員が静かにガッツポーズしています。」"]:["「新しいカードが仲間入りしました。」","「いい仕事をした気がします。」","「次のカプセルも、たぶん大丈夫です。」"];
  setMachineVoice(lines[Math.floor(Math.random()*lines.length)]);
 }
 function openKeychainViewer(source,item){
