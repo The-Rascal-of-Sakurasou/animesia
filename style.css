@@ -869,3 +869,21 @@ body.viewer-open{overflow:hidden}
 .keychain-frame:before{content:"";position:absolute;inset:-7px;z-index:2;pointer-events:none;border:2px solid #ffffffa8;border-radius:inherit;transform:translateZ(5px)}
 @media(max-width:760px){.keychain-viewer-panel{max-height:98dvh;padding:12px}.keychain-viewer-stage{height:min(62dvh,540px);min-height:260px}.keychain-viewer-item.acrylic-keychain{width:min(64vw,245px)!important;height:min(83vw,350px)!important}}
 @media(prefers-reduced-motion:reduce){.keychain-viewer{animation:none}.keychain-viewer-item.acrylic-keychain{transition:none!important}}
+
+
+/* Collection displays physical acrylic keychains, never card tiles */
+.collection-grid,.showcase-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));align-items:start;gap:22px}
+.collection-keychain-item{position:relative;min-height:250px;display:flex;align-items:center;justify-content:center;perspective:900px;padding:12px 8px 18px;overflow:visible}
+.collection-acrylic-keychain.acrylic-keychain{width:142px;height:198px;flex:0 0 142px;padding:14px 9px 8px;opacity:1;pointer-events:auto;transform:rotateX(8deg) rotateY(-17deg);transform-style:preserve-3d;cursor:pointer;transition:transform .25s ease,filter .25s ease}
+.collection-keychain-item:hover .collection-acrylic-keychain{transform:rotateX(3deg) rotateY(-5deg) translateY(-4px);filter:drop-shadow(0 14px 12px #17253640)}
+.collection-acrylic-keychain .keychain-frame{height:158px}
+.collection-acrylic-keychain .keychain-art img{object-fit:contain;background:#edf2f7}
+.collection-keychain-favorite{position:absolute;right:8px;top:8px;z-index:4;width:30px;height:30px;border:1px solid #e2e6ed;border-radius:50%;background:#fff;color:#9aa1ad;font-size:17px;box-shadow:0 3px 8px #17253618}
+.collection-keychain-favorite.is-favorite{color:#e36b85;border-color:#f3c5d0;background:#fff5f7}
+@media(max-width:620px){
+ .collection-grid,.showcase-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .collection-keychain-item{min-height:225px;padding:8px 2px 14px}
+ .collection-acrylic-keychain.acrylic-keychain{width:124px;height:178px;flex-basis:124px;transform:rotateX(7deg) rotateY(-12deg)}
+ .collection-acrylic-keychain .keychain-frame{height:140px}
+ .collection-keychain-favorite{right:2px;top:2px}
+}
