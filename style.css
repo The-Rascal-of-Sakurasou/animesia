@@ -266,3 +266,32 @@ button:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.25)}
 .capsule-legendary_rare{--cap:#e4b32d;--cap-light:#fff0a3;--cap-dark:#91630b}
 .capsule-mythic_rare{--cap:#e85bd4;--cap-light:#fff0a3;--cap-dark:#4d7de8}
 @media(prefers-reduced-motion:reduce){.capsule-flight{animation:none!important;display:none!important}}
+
+
+/* Cartoon-only hidden events and caught-in-the-act gag */
+.steal-button{display:inline-flex;align-items:center;justify-content:center;margin:9px auto 0;padding:8px 12px;border:1px dashed #d97706;border-radius:7px;background:#fff8e8;color:#9a4d08;font-size:11px;font-weight:800;cursor:pointer;transition:background .18s,transform .18s}
+.steal-button:hover{background:#ffedc2;transform:translateY(-1px)}
+.steal-button:disabled{opacity:.45;cursor:not-allowed}
+.machine-theft-shake{animation:machineTheftShake .12s linear 3}
+@keyframes machineTheftShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px) rotate(-1deg)}75%{transform:translateX(5px) rotate(1deg)}}
+.theft-capsule-prop{position:absolute;z-index:30;left:50%;top:44%;font-size:42px;color:#f5bf39;text-shadow:0 4px 7px #0006;animation:theftProp .42s ease-in both;pointer-events:none}
+@keyframes theftProp{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}55%{opacity:1;transform:translate(-50%,-80%) scale(1.2) rotate(160deg)}100%{opacity:0;transform:translate(120%,-150%) scale(.7) rotate(320deg)}}
+.police-overlay{position:absolute;z-index:40;inset:10% 4% 8%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:3px solid #263449;border-radius:14px;background:linear-gradient(155deg,#fffffff2,#e9eff7f5);box-shadow:0 12px 30px #0005;color:#172235;text-align:center;animation:policeArrive .35s cubic-bezier(.2,.8,.2,1) both}
+.police-overlay strong{font-size:clamp(22px,4vw,34px);font-weight:1000;color:#dc2626;text-shadow:0 2px #fff}
+.police-overlay b{font-size:18px}
+.police-overlay span{font-size:11px}
+.police-overlay small{font-size:9px;letter-spacing:2px;color:#64748b;font-weight:900}
+.police-lights{display:flex;gap:12px}
+.police-lights i{width:18px;height:18px;border-radius:50%;background:#2563eb;box-shadow:0 0 16px #2563eb;animation:policeFlash .22s steps(2,end) infinite alternate}
+.police-lights i+ i{background:#ef4444;box-shadow:0 0 16px #ef4444;animation-delay:.11s}
+@keyframes policeFlash{to{opacity:.25;transform:scale(.7)}}
+@keyframes policeArrive{from{opacity:0;transform:translateY(24px) scale(.7)}to{opacity:1;transform:translateY(0) scale(1)}}
+.machine-caught .machine-alarm{background:#ef4444;color:white;opacity:1;animation:alarmFlash .25s steps(2,end) infinite}
+.machine-caught .machine-globe{box-shadow:0 0 0 5px #ef444455,inset 0 0 28px #ef444455}
+.staff-watching:after{content:"👀";position:absolute;right:10px;top:22px;font-size:22px;animation:staffPeek .5s ease-in-out 3}
+@keyframes staffPeek{0%,100%{transform:translateY(8px);opacity:.2}50%{transform:translateY(0);opacity:1}}
+.machine-alarm{cursor:pointer}
+.machine-alarm.alarm-tested{background:#facc15;color:#422006;opacity:1;box-shadow:0 0 14px #facc15}
+.machine-globe .capsule-mini{cursor:pointer;transition:transform .2s}
+.machine-globe .capsule-mini:hover{transform:scale(1.35) rotate(20deg)}
+@media(prefers-reduced-motion:reduce){.machine-theft-shake,.theft-capsule-prop,.police-lights i,.police-overlay,.staff-watching:after{animation:none!important}}
