@@ -53,8 +53,7 @@ async function fillKeychainArtwork(item,keyArt){
  image.onerror=()=>{image.remove();if(status)status.textContent="画像を表示できませんでした"};
  image.onload=()=>{keyArt.classList.remove("no-image");keyArt.classList.add("has-image");if(status)status.remove()};
  keyArt.prepend(image);
- const credit=document.createElement("a");credit.className="keychain-source";credit.href=found.sourceUrl;credit.target="_blank";credit.rel="noopener noreferrer";credit.textContent="画像出典: Kitsu";
- credit.addEventListener("click",event=>event.stopPropagation());keyArt.append(credit);
+
 }
 
 function safeJSON(key,fallback){try{return JSON.parse(localStorage.getItem(key)||"null")??fallback}catch{return fallback}}
@@ -190,6 +189,32 @@ function renderCapsuleResult(item){
  else{keyArt.classList.add("no-image");const pending=document.createElement("span");pending.className="keychain-art-status";pending.textContent="KEY VISUAL";keyArt.append(pending)}
  const plate=document.createElement("span");plate.className="keychain-title";plate.textContent=item.title_ja;
  frame.append(keyArt,plate);keychain.append(ring,hole,frame);keychain.setAttribute("aria-label",item.title_ja+"のアクリルキーホルダー");
+ const controls=document.createElement("div");controls.className="keychain-controls";controls.setAttribute("aria-label","キーホルダー操作");
+ const rotateLeft=document.createElement("button");rotateLeft.type="button";rotateLeft.textContent="↶";rotateLeft.setAttribute("aria-label","左に回転");
+ const rotateRight=document.createElement("button");rotateRight.type="button";rotateRight.textContent="↷";rotateRight.setAttribute("aria-label","右に回転");
+ const resetView=document.createElement("button");resetView.type="button";resetView.textContent="リセット";
+ controls.append(rotateLeft,rotateRight,resetView);
+ let rotationY=-17,rotationX=8,zoom=1;
+ const applyKeychainView=()=>{keychain.style.setProperty("--keychain-rotate-y",rotationY+"deg");keychain.style.setProperty("--keychain-rotate-x",rotationX+"deg");keychain.style.setProperty("--keychain-zoom",String(zoom))};
+ const stopControlClick=fn=>event=>{event.stopPropagation();fn();applyKeychainView()};
+ rotateLeft.addEventListener("click",stopControlClick(()=>rotationY-=25));
+ rotateRight.addEventListener("click",stopControlClick(()=>rotationY+=25));
+ resetView.addEventListener("click",stopControlClick(()=>{rotationY=-17;rotationX=8;zoom=1}));
+ keychain.addEventListener("pointerdown",event=>{
+  if(!result.classList.contains("keychain-revealed"))return;
+  keychain.setPointerCapture(event.pointerId);keychain.dataset.dragX=String(event.clientX);keychain.dataset.dragY=String(event.clientY);
+  keychain.classList.add("is-dragging");event.preventDefault();event.stopPropagation();
+ });
+ keychain.addEventListener("pointermove",event=>{
+  if(!keychain.hasPointerCapture(event.pointerId))return;
+  const dx=event.clientX-Number(keychain.dataset.dragX||event.clientX),dy=event.clientY-Number(keychain.dataset.dragY||event.clientY);
+  rotationY+=dx*.8;rotationX=Math.max(-55,Math.min(55,rotationX-dy*.65));
+  keychain.dataset.dragX=String(event.clientX);keychain.dataset.dragY=String(event.clientY);applyKeychainView();
+ });
+ const endDrag=event=>{if(keychain.hasPointerCapture(event.pointerId))keychain.releasePointerCapture(event.pointerId);keychain.classList.remove("is-dragging")};
+ keychain.addEventListener("pointerup",endDrag);keychain.addEventListener("pointercancel",endDrag);
+ keychain.addEventListener("wheel",event=>{if(!result.classList.contains("keychain-revealed"))return;event.preventDefault();event.stopPropagation();zoom=Math.max(.75,Math.min(1.45,zoom+(event.deltaY<0?.06:-.06)));applyKeychainView()},{passive:false});
+ applyKeychainView();
  const info=document.createElement("div");info.className="capsule-result-info";
  const tier=document.createElement("span");tier.className="capsule-result-rarity";tier.textContent=rarityNames[item.rarity]||item.rarity;
  const title=document.createElement("h3");title.textContent=item.title_ja;
@@ -197,6 +222,7 @@ function renderCapsuleResult(item){
  info.append(tier,title,sub);
  const tapNote=document.createElement("p");tapNote.className="keychain-instruction";tapNote.textContent="カプセルをタップするとアクリルキーホルダーが出現";
  info.append(tapNote);
+ info.append(controls);
  if(item.official_url){const link=document.createElement("a");link.className="official-site-button";link.href=item.official_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="公式サイトを見る";link.addEventListener("click",event=>event.stopPropagation());info.append(link)}
  else{const missing=document.createElement("span");missing.className="official-site-missing";missing.textContent="公式サイト未登録";info.append(missing)}
  scene.append(keychain);result.append(scene,info);
