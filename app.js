@@ -43,7 +43,13 @@ async function updateAccount() {
   currentUser = user;
   $("#account-status").textContent = user ? "ゲストプレイ中" : "ゲスト";
   $("#login-button").textContent = user ? "ゲスト" : "ゲストで開始";
-  if (user) await loadCollection();
+  if (user) {
+    const { data: profile } = await supabase.from("profiles").select("points").eq("id", user.id).maybeSingle();
+    $("#points-balance").textContent = `${profile?.points ?? 0} pt`;
+    await loadCollection();
+  } else {
+    $("#points-balance").textContent = "0 pt";
+  }
 }
 
 function renderResult(item) {
