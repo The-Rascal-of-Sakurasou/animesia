@@ -106,7 +106,7 @@ function renderCapsuleResult(item){
  info.addEventListener("click",event=>{if(!event.target.closest("a,button"))openCard(item)});
  return result;
 }
-let shakeTimestamps=[],machineBroken=false;
+let shakeTimestamps=[],machineBroken=false,machineLocked=false,logoTapCount=0,alarmTapCount=0,secretMiniCount=0;
 function playSiren(){
  if(!settings.sound)return;
  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audioContext ||= new C();if(audioContext.state==="suspended")audioContext.resume();const now=audioContext.currentTime;
@@ -129,7 +129,7 @@ function registerShake(){
 function playPackAnimation(){return animateMachine("turn")}
 function syncCollection(){collectionRows=Object.entries(game.collection).map(([id,record])=>{const work=catalog.find(x=>String(x.id)===String(id));return work?{...work,work_id:work.id,copies:record.copies,last_obtained_at:record.last_obtained_at}:null}).filter(Boolean).sort((a,b)=>new Date(b.last_obtained_at||0)-new Date(a.last_obtained_at||0));$("#collection-count").textContent=collectionRows.length;$("#points-balance").textContent=game.points;renderCollection();renderShowcase()}
 async function draw(count){
- if(busy||machineBroken)return;const pool=currentPool();if(!catalog.length){setStatus("作品データを読み込めていません。再読み込みしてください。","error");return}
+ if(busy||machineBroken||machineLocked)return;const pool=currentPool();if(!catalog.length){setStatus("作品データを読み込めていません。再読み込みしてください。","error");return}
  busy=true;$("#draw-one").disabled=true;$("#draw-ten").disabled=true;$("#results").replaceChildren();
  try{playTone("pack");setStatus("カプセルマシンが妙に張り切っています…");let dupes=0,earned=0;
   for(let i=0;i<count;i++){
@@ -150,8 +150,57 @@ async function draw(count){
  finally{busy=false;$("#draw-one").disabled=machineBroken||!catalog.length;$("#draw-ten").disabled=machineBroken||!catalog.length}
 }
 $("#draw-one").addEventListener("click",()=>draw(1));$("#draw-ten").addEventListener("click",()=>draw(10));
-$("#machine-handle").addEventListener("click",()=>{if(!busy&&!machineBroken)void draw(1)});
-$("#shake-machine").addEventListener("click",async()=>{if(busy||machineBroken)return;if(registerShake())return;playTone("shake");await animateMachine("shake");playTone("shake");setStatus(shakeTimestamps.length>=3?"あと1回振るとマシンが壊れるかもしれません。":"画面内でカプセルを振っています。振りすぎ注意。",shakeTimestamps.length>=3?"error":"")});
+$("#machine-handle").addEventListener("click",()=>{if(!busy&&!machineBroken&&!machineLocked)void draw(1)});
+$("#shake-machine").addEventListener("click",async()=>{if(busy||machineBroken||machineLocked)return;if(registerShake())return;playTone("shake");await animateMachine("shake");playTone("shake");setStatus(shakeTimestamps.length>=3?"あと1回振るとマシンが壊れるかもしれません。":"画面内でカプセルを振っています。振りすぎ注意。",shakeTimestamps.length>=3?"error":"")});
+
+async function attemptCapsuleTheft(){
+ if(busy||machineBroken||machineLocked)return;
+ machineLocked=true;
+ const machine=$(".gacha-machine");
+ const controls=["#draw-one","#draw-ten","#shake-machine","#machine-handle","#steal-capsule"];
+ controls.forEach(sel=>{const el=$(sel);if(el)el.disabled=true});
+ const prop=document.createElement("div");
+ prop.className="theft-capsule-prop";
+ prop.setAttribute("aria-hidden","true");
+ prop.textContent="●";
+ machine.append(prop);
+ machine.classList.add("machine-theft-shake");
+ playTone("tap");
+ setStatus("そっとカプセルを持ち出そうとした……！","error");
+ await wait(420);
+ prop.remove();
+ const overlay=document.createElement("div");
+ overlay.className="police-overlay";
+ overlay.innerHTML='<div class="police-lights"><i></i><i></i></div><strong>ピピーッ！</strong><b>警察です！</b><span>カプセルを返してもらいます。</span><small>ANIMESIA 警備隊</small>';
+ machine.append(overlay);
+ machine.classList.remove("machine-theft-shake");
+ machine.classList.add("machine-caught");
+ playSiren();
+ setStatus("窃盗失敗！サイレンが鳴り、警察に現行犯で確保されました。カプセルは没収です。","error");
+ await wait(5200);
+ overlay.remove();machine.classList.remove("machine-caught");
+ machineLocked=false;
+ controls.forEach(sel=>{const el=$(sel);if(el)el.disabled=sel==="#draw-one"||sel==="#draw-ten"?!catalog.length:false});
+ setStatus("事情聴取が終わりました。マシンは通常営業に戻りました。","success");
+}
+$("#steal-capsule").addEventListener("click",attemptCapsuleTheft);
+const machineLogo=$(".machine-top span");
+machineLogo?.addEventListener("click",()=>{
+ logoTapCount++;
+ if(logoTapCount>=7){logoTapCount=0;playTone("rare");setStatus("隠しイベント：店員さんがずっと見ていました。目が合った！","success");$(".machine-top")?.classList.add("staff-watching");setTimeout(()=>$(".machine-top")?.classList.remove("staff-watching"),1800)}
+});
+$(".machine-alarm")?.addEventListener("click",()=>{
+ alarmTapCount++;
+ if(alarmTapCount>=5){alarmTapCount=0;playTone("pop");setStatus("警報テスト完了。店員さん『本番では押さないでね』","success");$(".machine-alarm")?.classList.add("alarm-tested");setTimeout(()=>$(".machine-alarm")?.classList.remove("alarm-tested"),1500)}
+});
+$(".machine-globe")?.addEventListener("click",event=>{
+ if(!event.target.closest(".capsule-mini"))return;
+ secretMiniCount++;
+ playTone("tap");
+ const messages=["ミニカプセルを発見！中身は……小さなカプセル。","カプセルの中にカプセル。無限ループ？","これは展示用サンプルです。たぶん。"];
+ setStatus(messages[(secretMiniCount-1)%messages.length],"success");
+});
+
 $("#clear-results").addEventListener("click",()=>{$("#results").innerHTML='<div class="empty-panel">ガチャを引くと、ここにカードが表示されます。</div>';playTone("tap")});
 function renderShowcase(){const grid=$("#showcase-grid");grid.replaceChildren();const items=collectionRows.filter(x=>favorites.has(String(x.work_id))).slice(0,8);if(!items.length){grid.innerHTML='<div class="empty-panel">お気に入りにした作品がここに並びます。</div>';return}items.forEach(item=>grid.append(renderCard(item,{showFavorite:true})))}
 function renderCollection(){
