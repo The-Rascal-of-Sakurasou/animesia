@@ -1,12 +1,10 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const SUPABASE_URL="https://njertlohdpqdskhiftkw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_fG-Rdx5V5u601L3SRwlaCQ_fFYSCzSd";
-const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const rarityNames={common:"コモン",uncommon:"アンコモン",rare:"レア",super_rare:"スーパーレア",ultra_rare:"ウルトラレア",legendary_rare:"レジェンダリー",mythic_rare:"ミシック"};
 const rarityWeights=[["common",30],["uncommon",25],["rare",20],["super_rare",13],["ultra_rare",8],["legendary_rare",3],["mythic_rare",1]];
 const duplicateRewards={common:1,uncommon:2,rare:3,super_rare:5,ultra_rare:8,legendary_rare:13,mythic_rare:21};
-const stateKey="animesia-local-save-v2",favoriteKey="animesia-favorites-v1",settingsKey="animesia-settings-v1";
+const stateKey="animesia-local-save-v2",favoriteKey="animesia-favorites-v1",settingsKey="animesia-settings-v1",catalogCacheKey="animesia-catalog-cache-v1";
 let catalog=[],collectionRows=[],audioContext=null,busy=false;
 function safeJSON(key,fallback){try{return JSON.parse(localStorage.getItem(key)||"null")??fallback}catch{return fallback}}
 function readState(){const v=safeJSON(stateKey,{});return {points:Number(v.points)||0,pulls:Number(v.pulls)||0,collection:v.collection&&typeof v.collection==="object"?v.collection:{},history:Array.isArray(v.history)?v.history:[]}}
@@ -33,26 +31,38 @@ function renderCard(item,opts={}){
  if(opts.isNew){const tag=document.createElement("span");tag.className="new-tag";tag.textContent="NEW";art.append(tag)}
  const info=document.createElement("div");info.className="card-info";const title=document.createElement("p");title.className="card-title";title.textContent=item.title_ja;
  const sub=document.createElement("div");sub.className="card-sub";sub.textContent=item.is_duplicate?"重複 · "+(item.copies||"")+"枚目":"コレクションカード";
- const genres=document.createElement("div");genres.className="card-genres";(Array.isArray(item.genres)&&item.genres.length?item.genres:[item.genre].filter(Boolean)).slice(0,3).forEach(name=>{const chip=document.createElement("span");chip.textContent=name;genres.append(chip)});
+ const genres=document.createElement("div");genres.className="card-genres";(Array.isArray(item.genres)&&item.genres.length?item.genres:[item.genre].filter(Boolean)).slice(0,3).forEach(name=>{const chip=document.createElement("span");chip.textContent=name;genres.append(chip)});const meta=document.createElement("div");meta.className="card-meta";meta.textContent=[item.release_year,item.format==="MOVIE"?"劇場版":item.format==="TV"?"TV":item.format,item.studios?.length?item.studios.join("・"):null].filter(Boolean).join(" · ");
  const actions=document.createElement("div");actions.className="card-actions";const label=document.createElement("span");label.className="card-sub";label.textContent=item.is_duplicate?"+"+(item.points_awarded||0)+" pt":"ANIMESIA CARD";actions.append(label);
  if(opts.showFavorite){const favBtn=document.createElement("button");favBtn.className="favorite-button"+(fav?" is-favorite":"");favBtn.textContent=fav?"♥":"♡";favBtn.setAttribute("aria-label","お気に入り");favBtn.addEventListener("click",e=>{e.stopPropagation();toggleFavorite(id);playTone("favorite")});actions.append(favBtn)}
- info.append(title,genres,sub,actions);card.append(art,info);card.addEventListener("click",()=>openCard(item));return card;
+ info.append(title,genres,meta,sub,actions);card.append(art,info);card.addEventListener("click",()=>openCard(item));return card;
 }
 function toggleFavorite(id){const key=String(id);favorites.has(key)?favorites.delete(key):favorites.add(key);localStorage.setItem(favoriteKey,JSON.stringify([...favorites]));renderShowcase();renderCollection()}
-function openCard(item){const target=$("#card-dialog-content");const card=renderCard(item,{showFavorite:true});const note=document.createElement("div");note.className="rarity-note";const score=document.createElement("b");score.textContent="ANIMESIA評価スコア："+(item.rarity_score??"未評価")+"/100";const reason=document.createElement("p");reason.textContent=item.rarity_reason||"評価理由は未登録です。";note.append(score,reason);target.replaceChildren(card,note);const d=$("#card-dialog");if(!d.open)d.showModal()}
+function openCard(item){const target=$("#card-dialog-content");const card=renderCard(item,{showFavorite:true});const note=document.createElement("div");note.className="rarity-note";const score=document.createElement("b");score.textContent="ANIMESIA評価スコア："+(item.rarity_score??"未評価")+"/100";const reason=document.createElement("p");reason.textContent=item.rarity_reason||"評価理由は未登録です。";note.append(score,reason);const meta=document.createElement("div");meta.className="work-metadata";const rows=[["公開年",item.release_year?String(item.release_year)+"年":null],["形式",item.format==="TV"?"TVアニメ":item.format==="MOVIE"?"劇場版":item.format],["制作会社",Array.isArray(item.studios)&&item.studios.length?item.studios.join("・"):null],["ジャンル",Array.isArray(item.genres)&&item.genres.length?item.genres.join("・"):item.genre],["テーマ",Array.isArray(item.themes)&&item.themes.length?item.themes.join("・"):null]];rows.filter(x=>x[1]).forEach(([k,v])=>{const line=document.createElement("p");const b=document.createElement("b");b.textContent=k+"：";line.append(b,document.createTextNode(v));meta.append(line)});if(item.official_url){const link=document.createElement("a");link.href=item.official_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="公式作品サイト";meta.append(link)}note.append(meta);target.replaceChildren(card,note);const d=$("#card-dialog");if(!d.open)d.showModal()}
 function setView(view){$$(".view").forEach(el=>el.classList.toggle("active-view",el.id==="view-"+view));$$(".nav-tab").forEach(el=>el.classList.toggle("active",el.dataset.view===view));if(view==="collection")renderCollection();if(view==="achievements")renderAchievements();window.scrollTo({top:0,behavior:settings.fx?"smooth":"auto"})}
 $$(".nav-tab").forEach(btn=>btn.addEventListener("click",()=>{playTone("tap");setView(btn.dataset.view)}));
 function currentPool(){return catalog;}
 function chooseWork(pool){
  const available=new Set(pool.map(x=>x.rarity)),weights=rarityWeights.filter(([r])=>available.has(r)),total=weights.reduce((s,x)=>s+x[1],0);
- if(!total)throw new Error("このパックには抽選対象の作品がありません。");
+ if(!total)throw new Error("抽選対象のレアリティがありません。作品データを確認してください。");
  let roll=Math.random()*total,rarity=weights[weights.length-1][0];
  for(const [r,w] of weights){roll-=w;if(roll<0){rarity=r;break}}
  const tier=pool.filter(x=>x.rarity===rarity);return tier[Math.floor(Math.random()*tier.length)];
 }
 async function refreshCatalog(){
- const {data,error}=await supabase.from("anime_works").select("id,title_ja,title_en,image_url,rarity,genre,genres,themes,rarity_score,rarity_reason").eq("is_active",true).order("id");
- if(error)throw new Error("作品データの取得に失敗: "+error.message);catalog=data||[];$("#catalog-count").textContent=catalog.length;if(!catalog.length)throw new Error("有効な作品が0件です。");setStatus(catalog.length.toLocaleString("ja-JP")+"作品を登録済み · 無料・回数制限なし","success");
+ const fields="id,title_ja,title_en,image_url,rarity,genre,genres,themes,rarity_score,rarity_reason,release_year,format,studios,official_url,metadata_source";
+ const endpoint=SUPABASE_URL+"/rest/v1/anime_works?select="+encodeURIComponent(fields)+"&is_active=eq.true&order=id.asc";
+ try{
+  const response=await fetch(endpoint,{method:"GET",headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+SUPABASE_PUBLISHABLE_KEY,Accept:"application/json"},cache:"no-store"});
+  const payload=await response.json().catch(()=>null);
+  if(!response.ok)throw new Error((payload&&payload.message)||("HTTP "+response.status+" "+response.statusText));
+  if(!Array.isArray(payload)||!payload.length)throw new Error("有効な作品データがありません。");
+  catalog=payload;localStorage.setItem(catalogCacheKey,JSON.stringify(catalog));
+  $("#catalog-count").textContent=catalog.length;setStatus(catalog.length.toLocaleString("ja-JP")+"作品を読み込みました · 無料・回数制限なし","success");
+ }catch(error){
+  const cached=safeJSON(catalogCacheKey,[]);
+  if(Array.isArray(cached)&&cached.length){catalog=cached;$("#catalog-count").textContent=catalog.length;setStatus("保存済みの作品データで起動しました。最新データの取得には失敗: "+(error?.message||String(error)),"");return}
+  throw new Error("作品データを取得できません: "+(error?.message||String(error)));
+ }
 }
 function updateOdds(){const host=$(".odds-list");if(host)host.querySelectorAll("div").forEach(row=>row.hidden=false)}
 function animateMachine(kind="shake"){return new Promise(resolve=>{const machine=$(".gacha-machine");if(!machine){resolve();return}machine.classList.remove("machine-shaking","machine-turning");void machine.offsetWidth;if(!settings.fx){resolve();return}machine.classList.add(kind==="turn"?"machine-turning":"machine-shaking");setTimeout(()=>{machine.classList.remove("machine-shaking","machine-turning");resolve()},kind==="turn"?560:430)})}
@@ -60,9 +70,9 @@ async function revealCapsule(rarity){const capsule=$("#capsule-display");if(!cap
 function playPackAnimation(){return animateMachine("turn")}
 function syncCollection(){collectionRows=Object.entries(game.collection).map(([id,record])=>{const work=catalog.find(x=>String(x.id)===String(id));return work?{...work,work_id:work.id,copies:record.copies,last_obtained_at:record.last_obtained_at}:null}).filter(Boolean).sort((a,b)=>new Date(b.last_obtained_at||0)-new Date(a.last_obtained_at||0));$("#collection-count").textContent=collectionRows.length;$("#points-balance").textContent=game.points;renderCollection();renderShowcase()}
 async function draw(count){
- if(busy)return;const pool=currentPool();if(!catalog.length){setStatus("作品データを読み込めていません。ページを再読み込みしてください。","error");return}
- busy=true;$("#draw-one").disabled=true;$("#draw-ten").disabled=true;$("#results").replaceChildren();playTone("pack");
- try{setStatus("カプセルマシンを回しています…");let dupes=0,earned=0;
+ if(busy)return;const pool=currentPool();if(!catalog.length){setStatus("作品データを読み込めていません。再読み込みしてください。","error");return}
+ busy=true;$("#draw-one").disabled=true;$("#draw-ten").disabled=true;$("#results").replaceChildren();
+ try{playTone("pack");setStatus("カプセルマシンを回しています…");let dupes=0,earned=0;
   for(let i=0;i<count;i++){
    const work=chooseWork(pool);playTone("shake");await animateMachine("turn");await revealCapsule(work.rarity);
    const id=String(work.id),existing=game.collection[id],duplicate=!!existing,reward=duplicate?(duplicateRewards[work.rarity]||0):0;
@@ -102,7 +112,8 @@ $("#sound-toggle").addEventListener("change",e=>{settings.sound=e.target.checked
 $("#fx-toggle").addEventListener("change",e=>{settings.fx=e.target.checked;saveSettings()});$("#scroll-toggle").addEventListener("change",e=>{settings.scroll=e.target.checked;saveSettings()});
 $("#card-dialog-close").addEventListener("click",()=>$("#card-dialog").close());$("#card-dialog").addEventListener("click",e=>{if(e.target===$("#card-dialog"))$("#card-dialog").close()});
 async function init(){
+ $("#draw-one").disabled=true;$("#draw-ten").disabled=true;
  $("#sound-toggle").checked=settings.sound;$("#sound-quick-toggle").textContent=settings.sound?"🔊":"🔇";$("#fx-toggle").checked=settings.fx;$("#scroll-toggle").checked=settings.scroll;$("#points-balance").textContent=game.points;
- try{await refreshCatalog();syncCollection();updateOdds()}catch(error){console.error("ANIMESIA catalog error:",error);setStatus("作品データの読み込み失敗: "+(error?.message||String(error)),"error")}
+ try{await refreshCatalog();syncCollection();updateOdds();$("#draw-one").disabled=false;$("#draw-ten").disabled=false}catch(error){console.error("ANIMESIA catalog error:",error);setStatus("作品データの読み込み失敗: "+(error?.message||String(error)),"error");$("#draw-one").disabled=true;$("#draw-ten").disabled=true}
 }
 init();
