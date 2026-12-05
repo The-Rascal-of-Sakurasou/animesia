@@ -66,7 +66,8 @@ async function refreshCatalog(){
 }
 function updateOdds(){const host=$(".odds-list");if(host)host.querySelectorAll("div").forEach(row=>row.hidden=false)}
 function animateMachine(kind="shake"){return new Promise(resolve=>{const machine=$(".gacha-machine");if(!machine){resolve();return}machine.classList.remove("machine-shaking","machine-turning");void machine.offsetWidth;if(!settings.fx){resolve();return}machine.classList.add(kind==="turn"?"machine-turning":"machine-shaking");setTimeout(()=>{machine.classList.remove("machine-shaking","machine-turning");resolve()},kind==="turn"?560:430)})}
-async function revealCapsule(rarity){const capsule=$("#capsule-display");if(!capsule)return;capsule.className="capsule capsule-"+rarity+" capsule-revealing";capsule.querySelector(".capsule-inner").textContent="✦";playTone("drop");await wait(settings.fx?580:0);capsule.classList.remove("capsule-revealing");playTone(["super_rare","ultra_rare","legendary_rare","mythic_rare"].includes(rarity)?"rare":"pop")}
+async function revealCapsule(rarity){const capsule=$("#capsule-display");if(!capsule)return;capsule.className="capsule capsule-"+rarity+" capsule-revealing";capsule.querySelector(".capsule-inner").textContent="✦";playTone("drop");await wait(settings.fx?420:0);capsule.classList.remove("capsule-revealing");playTone(["super_rare","ultra_rare","legendary_rare","mythic_rare"].includes(rarity)?"rare":"pop")}
+async function ejectCapsule(rarity){if(!settings.fx){playTone("drop");return}const machine=$(".gacha-machine");if(!machine)return;const flight=document.createElement("div");flight.className="capsule capsule-"+rarity+" capsule-flight";flight.setAttribute("aria-hidden","true");flight.innerHTML='<span class="capsule-top"></span><span class="capsule-bottom"></span><span class="capsule-seam"></span><span class="capsule-gloss"></span><span class="capsule-inner">✦</span>';machine.append(flight);playTone("drop");await wait(760);flight.remove()}
 function renderCapsuleResult(item){
  const result=document.createElement("article");result.className="capsule-result rarity-"+item.rarity;
  const scene=document.createElement("div");scene.className="capsule-result-scene";
@@ -132,7 +133,7 @@ async function draw(count){
  busy=true;$("#draw-one").disabled=true;$("#draw-ten").disabled=true;$("#results").replaceChildren();
  try{playTone("pack");setStatus("カプセルマシンが妙に張り切っています…");let dupes=0,earned=0;
   for(let i=0;i<count;i++){
-   const work=chooseWork(pool);playTone("shake");await animateMachine("turn");await revealCapsule(work.rarity);
+   const work=chooseWork(pool);playTone("shake");await animateMachine("turn");await revealCapsule(work.rarity);await ejectCapsule(work.rarity);
    const id=String(work.id),existing=game.collection[id],duplicate=!!existing,reward=duplicate?(duplicateRewards[work.rarity]||0):0;
    game.pulls++;if(duplicate){existing.copies++;existing.last_obtained_at=new Date().toISOString();dupes++}else{game.collection[id]={copies:1,first_obtained_at:new Date().toISOString(),last_obtained_at:new Date().toISOString()}}
    if(reward){game.points+=reward;earned+=reward}
@@ -149,7 +150,7 @@ async function draw(count){
  finally{busy=false;$("#draw-one").disabled=machineBroken||!catalog.length;$("#draw-ten").disabled=machineBroken||!catalog.length}
 }
 $("#draw-one").addEventListener("click",()=>draw(1));$("#draw-ten").addEventListener("click",()=>draw(10));
-$("#machine-handle").addEventListener("click",()=>{if(!busy&&!machineBroken){playTone("shake");void animateMachine("turn")}});
+$("#machine-handle").addEventListener("click",()=>{if(!busy&&!machineBroken)void draw(1)});
 $("#shake-machine").addEventListener("click",async()=>{if(busy||machineBroken)return;if(registerShake())return;playTone("shake");await animateMachine("shake");playTone("shake");setStatus(shakeTimestamps.length>=3?"あと1回振るとマシンが壊れるかもしれません。":"画面内でカプセルを振っています。振りすぎ注意。",shakeTimestamps.length>=3?"error":"")});
 $("#clear-results").addEventListener("click",()=>{$("#results").innerHTML='<div class="empty-panel">ガチャを引くと、ここにカードが表示されます。</div>';playTone("tap")});
 function renderShowcase(){const grid=$("#showcase-grid");grid.replaceChildren();const items=collectionRows.filter(x=>favorites.has(String(x.work_id))).slice(0,8);if(!items.length){grid.innerHTML='<div class="empty-panel">お気に入りにした作品がここに並びます。</div>';return}items.forEach(item=>grid.append(renderCard(item,{showFavorite:true})))}
