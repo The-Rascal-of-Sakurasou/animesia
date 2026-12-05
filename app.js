@@ -220,8 +220,7 @@ async function draw(count){
    const resultItem={...work,work_id:work.id,is_duplicate:duplicate,copies:game.collection[id].copies,points_awarded:reward};
    game.history.unshift({work_id:work.id,rarity:work.rarity,is_duplicate:duplicate,points_awarded:reward,at:new Date().toISOString()});if(game.history.length>500)game.history.length=500;
    const capsuleResult=renderCapsuleResult(resultItem);$("#results").append(capsuleResult);
-   if(settings.fx){await wait(70);capsuleResult.classList.add("is-opening");await wait(620)}
-   else{capsuleResult.classList.add("is-opening")}
+   if(settings.fx){await wait(160);capsuleResult.classList.add("result-arrive");await wait(260)}
    if(i<count-1)await wait(100);
   }
   saveGame();syncCollection();setStatus(count+"回排出 · NEW "+(count-dupes)+"作品 · 重複 "+dupes+"作品 · +"+earned+" pt","success");
