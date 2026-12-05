@@ -91,3 +91,20 @@ main{max-width:1320px;padding:28px 26px 76px}
 @media(prefers-reduced-motion:reduce){.machine-shaking,.machine-turning .machine-handle,.capsule-revealing{animation:none!important}}
 
 .machine-shaking .capsule{animation:capsuleRattle .42s ease-in-out}.machine-turning .capsule{animation:capsuleTumble .56s ease-in-out}@keyframes capsuleRattle{0%,100%{transform:translate(-50%,-50%) rotate(-8deg)}20%{transform:translate(calc(-50% - 9px),-50%) rotate(-28deg)}40%{transform:translate(calc(-50% + 8px),-50%) rotate(18deg)}60%{transform:translate(calc(-50% - 5px),-50%) rotate(-20deg)}80%{transform:translate(calc(-50% + 4px),-50%) rotate(12deg)}}@keyframes capsuleTumble{0%{transform:translate(-50%,-50%) rotate(-8deg)}50%{transform:translate(-50%,-50%) rotate(165deg) scale(1.08)}100%{transform:translate(-50%,-50%) rotate(352deg)}}
+
+
+/* richer capsule finish: pearlescent plastic, metallic rim and rarity glow */
+.capsule{border:2px solid #ffffffc9;outline:1px solid #ffffff8c;filter:saturate(1.24) contrast(1.04);box-shadow:inset -10px -12px 18px #0004,inset 8px 9px 16px #ffffffc9,0 0 0 3px #ffffff35,0 10px 19px #17253655}
+.capsule:after{content:"";position:absolute;inset:5px;border-radius:50%;background:radial-gradient(ellipse at 28% 17%,#ffffffd9 0 4%,#ffffff48 12%,transparent 32%),radial-gradient(ellipse at 72% 82%,#ffffff28,transparent 48%);pointer-events:none;z-index:3}
+.capsule-seam{height:4px;top:48%;background:linear-gradient(180deg,#fff,#ffffff7a 45%,#0002);box-shadow:0 1px 3px #0005,0 0 5px #fff9}
+.capsule-inner{font-size:29px;color:#fff;text-shadow:0 1px 1px #0008,0 0 8px #fff9,0 2px 7px #0008}
+.capsule-common{--cap:#aab4c3;--cap-light:#fff;--cap-dark:#64748b;box-shadow:inset -10px -12px 18px #0004,inset 8px 9px 16px #fff,0 0 12px #cbd5e1aa,0 10px 19px #17253655}
+.capsule-uncommon{--cap:#19a66a;--cap-light:#d5ffe5;--cap-dark:#075b42;box-shadow:inset -10px -12px 18px #003d2c66,inset 8px 9px 16px #fff,0 0 16px #34d399a8,0 10px 19px #17253655}
+.capsule-rare{--cap:#167ed1;--cap-light:#d8f5ff;--cap-dark:#073b9b;box-shadow:inset -10px -12px 18px #062d6a77,inset 8px 9px 16px #fff,0 0 18px #38bdf8b8,0 10px 19px #17253655}
+.capsule-super_rare{--cap:#8242d6;--cap-light:#f0d9ff;--cap-dark:#421078;box-shadow:inset -10px -12px 18px #25064c77,inset 8px 9px 16px #fff,0 0 20px #c084fcbf,0 10px 19px #17253655}
+.capsule-ultra_rare{--cap:#e4a51a;--cap-light:#fff5b8;--cap-dark:#98500a;box-shadow:inset -10px -12px 18px #5e320077,inset 8px 9px 16px #fff,0 0 22px #facc15d9,0 10px 19px #17253655}
+.capsule-legendary_rare{--cap:#ed6238;--cap-light:#ffe1a6;--cap-dark:#9e174c;box-shadow:inset -10px -12px 18px #5c143c77,inset 8px 9px 16px #fff,0 0 24px #fb923cdd,0 10px 19px #17253655}
+.capsule-mythic_rare{--cap:#d82da8;--cap-light:#ffe0fb;--cap-dark:#5420a8;box-shadow:inset -10px -12px 18px #3b075b88,inset 8px 9px 16px #fff,0 0 12px #fff,0 0 28px #f0abfcf2,0 10px 19px #17253655}
+.capsule-mythic_rare .capsule-inner{animation:mythicGleam 1.6s ease-in-out infinite alternate}
+@keyframes mythicGleam{from{filter:brightness(1);text-shadow:0 0 6px #fff,0 2px 6px #5b176e}to{filter:brightness(1.5);text-shadow:0 0 15px #fff,0 0 26px #ff9ff0,0 2px 6px #5b176e}}
+.card-genres{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0 3px}.card-genres span{font-size:9px;line-height:1.5;padding:2px 6px;border-radius:10px;background:#f1f4f8;color:#596273}
