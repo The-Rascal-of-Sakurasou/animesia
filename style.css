@@ -810,3 +810,18 @@ button:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.25)}
 @media(prefers-reduced-motion:reduce){
  .capsule-result-scene .acrylic-keychain{transition:none!important}
 }
+
+/* More personality across the whole experience */
+.machine-voice{display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center;margin:12px 0 7px;padding:10px 12px;border:1px solid #dbe4ef;border-radius:10px;background:linear-gradient(145deg,#fff,#f0f6fc);box-shadow:inset 0 1px 0 #fff,0 3px 0 #d7e0eb,0 6px 12px #17253612}
+.machine-voice-label{grid-column:1;font-size:9px;font-weight:900;letter-spacing:.8px;color:#72839a}
+.machine-voice b{grid-column:1;font-size:11px;line-height:1.55;color:#27384d}
+.machine-voice button{grid-column:2;grid-row:1/3;width:34px;height:34px;border:1px solid #c7d3e1;border-radius:9px;background:linear-gradient(180deg,#fff,#e7eef7);box-shadow:0 3px 0 #aab8c9;color:#31445a;font-size:17px;font-weight:900;cursor:pointer}
+.machine-voice button:active{transform:translateY(2px);box-shadow:0 1px 0 #aab8c9}
+.capsule-result-quip{max-width:290px;margin:5px 0 8px!important;padding:7px 10px;border-left:3px solid #8bb9dc;border-radius:0 7px 7px 0;background:linear-gradient(90deg,#eaf5ff,#f8fbff);color:#43556b!important;font-size:10px!important;font-weight:750;line-height:1.6}
+.capsule-result.result-ultra_rare .capsule-result-quip,.capsule-result.result-legendary_rare .capsule-result-quip{border-left-color:#d6a52e;background:linear-gradient(90deg,#fff6d9,#fffdf5)}
+.capsule-result.result-mythic_rare .capsule-result-quip{border-left-color:#b34acb;background:linear-gradient(90deg,#faeaff,#fff8ff);box-shadow:0 0 16px #c36add25}
+.machine-gag.gag-overtime{background:linear-gradient(145deg,#fff2e5,#ffd3a6);border-color:#fff}
+.machine-gag.gag-coupon{background:linear-gradient(145deg,#f3fff0,#c7efb9);border-color:#fff}
+.mini-meeting{animation:miniMeeting .45s ease-in-out 3}
+@keyframes miniMeeting{0%,100%{filter:none}50%{filter:brightness(1.14) saturate(1.5)}}
+@media(max-width:760px){.machine-voice{margin:8px 0 6px}.capsule-result-quip{max-width:100%;margin:6px auto!important}}
