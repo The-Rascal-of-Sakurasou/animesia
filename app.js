@@ -104,7 +104,7 @@ function renderCapsuleResult(item){
  if(item.image_url){const image=document.createElement("img");image.src=item.image_url;image.alt=item.title_ja+"のキービジュアル";image.loading="lazy";image.onerror=()=>{image.remove();keyArt.classList.add("no-image")};keyArt.append(image)}
  else{keyArt.classList.add("no-image");const pending=document.createElement("span");pending.textContent="KEY VISUAL";keyArt.append(pending)}
  const plate=document.createElement("span");plate.className="keychain-title";plate.textContent=item.title_ja;
- frame.append(keyArt,plate);keychain.append(ring,hole,frame);
+ frame.append(keyArt,plate);keychain.append(ring,hole,frame);keychain.setAttribute("aria-label",item.title_ja+"のアクリルキーホルダー");
  const info=document.createElement("div");info.className="capsule-result-info";
  const tier=document.createElement("span");tier.className="capsule-result-rarity";tier.textContent=rarityNames[item.rarity]||item.rarity;
  const title=document.createElement("h3");title.textContent=item.title_ja;
@@ -114,8 +114,16 @@ function renderCapsuleResult(item){
  info.append(tapNote);
  if(item.official_url){const link=document.createElement("a");link.className="official-site-button";link.href=item.official_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="公式サイトを見る";link.addEventListener("click",event=>event.stopPropagation());info.append(link)}
  else{const missing=document.createElement("span");missing.className="official-site-missing";missing.textContent="公式サイト未登録";info.append(missing)}
- result.append(scene,keychain,info);
- capsuleButton.addEventListener("click",()=>{const opened=result.classList.toggle("keychain-revealed");capsuleButton.setAttribute("aria-expanded",String(opened));keychain.setAttribute("aria-hidden",String(!opened));playTone(opened?"reveal":"tap");if(opened)keychain.focus?.()});
+ scene.append(keychain);result.append(scene,info);
+ capsuleButton.addEventListener("click",()=>{
+  const opened=!result.classList.contains("keychain-revealed");
+  result.classList.toggle("keychain-revealed",opened);
+  result.classList.toggle("capsule-opened",opened);
+  capsuleButton.setAttribute("aria-expanded",String(opened));
+  keychain.setAttribute("aria-hidden",String(!opened));
+  hint.textContent=opened?"KEYCHAIN UNLOCKED":"TAP TO OPEN";
+  playTone(opened?"reveal":"tap");
+ });
  info.addEventListener("click",event=>{if(!event.target.closest("a,button"))openCard(item)});
  return result;
 }
