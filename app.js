@@ -97,7 +97,20 @@ async function draw(count) {
     }
     const duplicates = pulled.filter((item) => item.is_duplicate).length;
     setMessage(`${pulled.length}回引きました。重複 ${duplicates}件`, "success");
-    await updateAccount();
+    await async function showCatalogStatus() {
+  const { count, error } = await supabase
+    .from("anime_works")
+    .select("*", { count: "exact", head: true })
+    .eq("is_active", true);
+  if (error) {
+    setMessage("作品データを読み込めませんでした。Supabaseの設定を確認してください。", "error");
+    return;
+  }
+  setMessage(`現在 ${count ?? 0}作品を登録済みです。無料・回数制限なしで引けます。`, "success");
+}
+
+showCatalogStatus();
+updateAccount();
     await loadCollection();
   } catch (error) {
     setMessage(error.message || "ガチャに失敗しました。時間をおいて再度お試しください。", "error");
