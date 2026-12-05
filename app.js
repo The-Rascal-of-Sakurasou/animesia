@@ -39,7 +39,7 @@ function renderCard(item,opts={}){
  info.append(title,genres,sub,actions);card.append(art,info);card.addEventListener("click",()=>openCard(item));return card;
 }
 function toggleFavorite(id){const key=String(id);favorites.has(key)?favorites.delete(key):favorites.add(key);localStorage.setItem(favoriteKey,JSON.stringify([...favorites]));renderShowcase();renderCollection()}
-function openCard(item){const target=$("#card-dialog-content");target.replaceChildren(renderCard(item,{showFavorite:true}));const d=$("#card-dialog");if(!d.open)d.showModal()}
+function openCard(item){const target=$("#card-dialog-content");const card=renderCard(item,{showFavorite:true});const note=document.createElement("div");note.className="rarity-note";const score=document.createElement("b");score.textContent="ANIMESIA評価スコア："+(item.rarity_score??"未評価")+"/100";const reason=document.createElement("p");reason.textContent=item.rarity_reason||"評価理由は未登録です。";note.append(score,reason);target.replaceChildren(card,note);const d=$("#card-dialog");if(!d.open)d.showModal()}
 function setView(view){$$(".view").forEach(el=>el.classList.toggle("active-view",el.id==="view-"+view));$$(".nav-tab").forEach(el=>el.classList.toggle("active",el.dataset.view===view));if(view==="collection")renderCollection();if(view==="achievements")renderAchievements();window.scrollTo({top:0,behavior:settings.fx?"smooth":"auto"})}
 $$(".nav-tab").forEach(btn=>btn.addEventListener("click",()=>{playTone("tap");setView(btn.dataset.view)}));
 function currentPool(){return catalog;}
