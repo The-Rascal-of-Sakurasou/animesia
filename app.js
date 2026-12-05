@@ -57,7 +57,7 @@ async function fillKeychainArtwork(item,keyArt){
 }
 
 function safeJSON(key,fallback){try{return JSON.parse(localStorage.getItem(key)||"null")??fallback}catch{return fallback}}
-function readState(){const v=safeJSON(stateKey,{});return {points:Number(v.points)||0,pulls:Number(v.pulls)||0,collection:v.collection&&typeof v.collection==="object"?v.collection:{},history:Array.isArray(v.history)?v.history:[]}}
+function readState(){const v=safeJSON(stateKey,{});return {points:Number(v.points)||0,pulls:Number(v.pulls)||0,secretMiniCount:Number(v.secretMiniCount)||0,collection:v.collection&&typeof v.collection==="object"?v.collection:{},history:Array.isArray(v.history)?v.history:[]}}
 let game=readState();
 let favorites=new Set(safeJSON(favoriteKey,[]));
 let settings={sound:true,fx:true,scroll:true,...safeJSON(settingsKey,{})};
@@ -239,7 +239,7 @@ function renderCapsuleResult(item){
  info.addEventListener("click",event=>{if(!event.target.closest("a,button"))openCard(item)});
  return result;
 }
-let shakeTimestamps=[],machineBroken=false,machineLocked=false,logoTapCount=0,alarmTapCount=0,secretMiniCount=0,machineTapCount=0;
+let shakeTimestamps=[],machineBroken=false,machineLocked=false,logoTapCount=0,alarmTapCount=0,secretMiniCount=game.secretMiniCount||0,machineTapCount=0;
 function playSiren(kind="shake"){
  if(!settings.sound)return;
  try{
@@ -369,10 +369,11 @@ $(".machine-alarm")?.addEventListener("click",()=>{
 });
 $(".machine-globe")?.addEventListener("click",event=>{
  if(!event.target.closest(".capsule-mini"))return;
- secretMiniCount++;
+ secretMiniCount++;game.secretMiniCount=secretMiniCount;saveGame();
  playTone("tap");
  const messages=["ミニカプセルを発見！中身は……小さなカプセル。","カプセルの中にカプセル。無限ループ？","これは展示用サンプルです。たぶん。","カプセル「見なかったことにしてください。」","ミニカプセル「ここは関係者以外立入禁止です。」"];
  if(secretMiniCount%7===0){playTone("rare");setStatus("隠しイベント：ミニカプセル会議が開かれました。議題は「なぜ私たちは小さいのか」。","success");const globe=$(".machine-globe");globe?.classList.add("mini-meeting");setTimeout(()=>globe?.classList.remove("mini-meeting"),1800)}else setStatus(messages[(secretMiniCount-1)%messages.length],"success");
+ if($("#view-achievements")?.classList.contains("active-view"))renderAchievements();
 });
 
 $("#clear-results").addEventListener("click",()=>{$("#results").innerHTML='<div class="empty-panel">ガチャを引くと、ここにカードが表示されます。</div>';playTone("tap")});
@@ -405,7 +406,7 @@ function renderAchievements(){
  list.forEach(a=>{const card=document.createElement("article");card.className="achievement-card"+(a.done?" unlocked":"");const icon=document.createElement("div");icon.className="achievement-icon";icon.textContent=a.icon;const text=document.createElement("div"),h=document.createElement("h3"),p=document.createElement("p");h.textContent=a.name;p.textContent=a.desc;text.append(h,p);const state=document.createElement("span");state.className="achievement-state";state.textContent=a.done?"達成":Math.min(a.value,a.goal)+"/"+a.goal;card.append(icon,text,state);grid.append(card)});
 }
 function exportSave(){const payload={format:"ANIMESIA_SAVE",version:2,exported_at:new Date().toISOString(),game,favorites:[...favorites],settings};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="animesia-save.json";a.click();URL.revokeObjectURL(url);setStatus("バックアップファイルを作成しました。","success")}
-function importSave(file){const reader=new FileReader();reader.onload=()=>{try{const payload=JSON.parse(reader.result);if(payload.format!=="ANIMESIA_SAVE"||!payload.game||!payload.game.collection)throw new Error("ANIMESIAのバックアップファイルではありません。");if(!confirm("現在の図鑑・ポイントをバックアップの内容に置き換えます。よろしいですか？"))return;game={points:Number(payload.game.points)||0,pulls:Number(payload.game.pulls)||0,collection:payload.game.collection,history:Array.isArray(payload.game.history)?payload.game.history:[]};favorites=new Set(Array.isArray(payload.favorites)?payload.favorites:[]);settings={sound:true,fx:true,scroll:true,...(payload.settings||{})};saveGame();localStorage.setItem(favoriteKey,JSON.stringify([...favorites]));saveSettings();syncCollection();$("#sound-toggle").checked=settings.sound;$("#sound-quick-toggle").textContent=settings.sound?"🔊":"🔇";$("#fx-toggle").checked=settings.fx;$("#scroll-toggle").checked=settings.scroll;setStatus("バックアップを読み込みました。","success")}catch(e){setStatus(e.message||"バックアップを読み込めませんでした。","error")}};reader.readAsText(file)}
+function importSave(file){const reader=new FileReader();reader.onload=()=>{try{const payload=JSON.parse(reader.result);if(payload.format!=="ANIMESIA_SAVE"||!payload.game||!payload.game.collection)throw new Error("ANIMESIAのバックアップファイルではありません。");if(!confirm("現在の図鑑・ポイントをバックアップの内容に置き換えます。よろしいですか？"))return;game={points:Number(payload.game.points)||0,pulls:Number(payload.game.pulls)||0,secretMiniCount:Number(payload.game.secretMiniCount)||0,collection:payload.game.collection,history:Array.isArray(payload.game.history)?payload.game.history:[]};secretMiniCount=game.secretMiniCount;favorites=new Set(Array.isArray(payload.favorites)?payload.favorites:[]);settings={sound:true,fx:true,scroll:true,...(payload.settings||{})};saveGame();localStorage.setItem(favoriteKey,JSON.stringify([...favorites]));saveSettings();syncCollection();$("#sound-toggle").checked=settings.sound;$("#sound-quick-toggle").textContent=settings.sound?"🔊":"🔇";$("#fx-toggle").checked=settings.fx;$("#scroll-toggle").checked=settings.scroll;setStatus("バックアップを読み込みました。","success")}catch(e){setStatus(e.message||"バックアップを読み込めませんでした。","error")}};reader.readAsText(file)}
 $("#export-save").addEventListener("click",exportSave);$("#import-save").addEventListener("click",()=>$("#import-file").click());$("#import-file").addEventListener("change",e=>{if(e.target.files?.[0])importSave(e.target.files[0]);e.target.value=""});
 $("#sound-quick-toggle").addEventListener("click",()=>{settings.sound=!settings.sound;saveSettings();$("#sound-toggle").checked=settings.sound;$("#sound-quick-toggle").textContent=settings.sound?"🔊":"🔇";if(settings.sound)playTone("favorite")});
 $("#settings-open").addEventListener("click",()=>{$("#sound-toggle").checked=settings.sound;$("#fx-toggle").checked=settings.fx;$("#scroll-toggle").checked=settings.scroll;$("#settings-dialog").showModal();playTone("tap")});
