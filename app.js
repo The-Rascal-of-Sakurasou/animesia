@@ -90,7 +90,7 @@ function renderCollection(){
  if(rarity!=="all")items=items.filter(x=>x.rarity===rarity);
  if(!items.length){grid.innerHTML='<div class="empty-panel">条件に合うカードはまだありません。</div>';return}items.forEach(item=>grid.append(renderCard(item,{showFavorite:true})));
 }
-$("#collection-filter").addEventListener("change",renderCollection);$("#rarity-filter").addEventListener("change",renderCollection);
+$("#collection-filter").addEventListener("change",renderCollection);$("#rarity-filter").addEventListener("change",renderCollection);$("#collection-search").addEventListener("input",renderCollection);
 async function renderAchievements(){
  const grid=$("#achievement-grid");grid.replaceChildren();const {count}=await supabase.from("gacha_history").select("*",{count:"exact",head:true});const pulls=count||0,unique=collectionRows.length;
  const list=[
@@ -104,14 +104,15 @@ async function renderAchievements(){
  const unlocked=list.filter(x=>x.done).length;$("#achievement-unlocked").textContent=unlocked;$("#achievement-total").textContent=list.length;
  list.forEach(a=>{const card=document.createElement("article");card.className="achievement-card"+(a.done?" unlocked":"");const icon=document.createElement("div");icon.className="achievement-icon";icon.textContent=a.icon;const text=document.createElement("div");const h=document.createElement("h3");h.textContent=a.name;const p=document.createElement("p");p.textContent=a.desc;text.append(h,p);const state=document.createElement("span");state.className="achievement-state";state.textContent=a.progress;card.append(icon,text,state);grid.append(card)});
 }
+$("#sound-quick-toggle").addEventListener("click",()=>{settings.sound=!settings.sound;saveSettings();$("#sound-toggle").checked=settings.sound;$("#sound-quick-toggle").textContent=settings.sound?"🔊":"🔇";if(settings.sound)playTone("favorite")});
 $("#settings-open").addEventListener("click",()=>{$("#sound-toggle").checked=settings.sound;$("#fx-toggle").checked=settings.fx;$("#scroll-toggle").checked=settings.scroll;$("#settings-dialog").showModal();playTone("tap")});
-$("#sound-toggle").addEventListener("change",e=>{settings.sound=e.target.checked;saveSettings();if(settings.sound)playTone("favorite")});
+$("#sound-toggle").addEventListener("change",e=>{settings.sound=e.target.checked;$("#sound-quick-toggle").textContent=settings.sound?"🔊":"🔇";saveSettings();if(settings.sound)playTone("favorite")});
 $("#fx-toggle").addEventListener("change",e=>{settings.fx=e.target.checked;saveSettings()});
 $("#scroll-toggle").addEventListener("change",e=>{settings.scroll=e.target.checked;saveSettings()});
 $("#card-dialog-close").addEventListener("click",()=>$("#card-dialog").close());
 $("#card-dialog").addEventListener("click",e=>{if(e.target===$("#card-dialog"))$("#card-dialog").close()});
 async function init(){
- $("#sound-toggle").checked=settings.sound;$("#fx-toggle").checked=settings.fx;$("#scroll-toggle").checked=settings.scroll;await refreshCatalogCount();await updateOdds();
+ $("#sound-toggle").checked=settings.sound;$("#sound-quick-toggle").textContent=settings.sound?"🔊":"🔇";$("#fx-toggle").checked=settings.fx;$("#scroll-toggle").checked=settings.scroll;await refreshCatalogCount();await updateOdds();
  try{await ensureUser();await loadCollection();await refreshProfile()}catch(error){setStatus(error.message,"error")}
 }
 init();
