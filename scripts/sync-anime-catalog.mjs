@@ -2,16 +2,22 @@ import { createHash } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 
 const supabaseUrl = process.env.SUPABASE_URL?.replace(/\/$/, "");
-const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const maxRecords = Math.min(10000, Math.max(100, Number(process.env.MAX_RECORDS || 10000)));
-if (!supabaseUrl || !serviceKey) throw new Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required.");
+const secretKey = process.env.SUPABASE_SECRET_KEY?.trim();
+const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+const apiKey = secretKey || serviceRoleKey;
+const maxRecords = Math.min(10000, Math.max(1, Number(process.env.MAX_RECORDS || 10000)));
+if (!supabaseUrl || !apiKey) {
+  throw new Error("SUPABASE_URL and either SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY must be configured in GitHub Actions secrets.");
+}
 
 const apiHeaders = {
-  apikey: serviceKey,
-  Authorization: `Bearer ${serviceKey}`,
+  apikey: apiKey,
   "Content-Type": "application/json",
   Accept: "application/json",
 };
+// Modern sb_secret_* keys are not JWTs; only send them in the apikey header.
+// Legacy service_role keys are JWTs and also require the Authorization header.
+if (!secretKey) apiHeaders.Authorization = `Bearer ${serviceRoleKey}`;
 const releaseResponse = await fetch("https://api.github.com/repos/ipkpjersi/anime-offline-database/releases/latest", {
   headers: { Accept: "application/vnd.github+json", "User-Agent": "Animesia-Catalog-Sync" },
 });
@@ -32,9 +38,9 @@ if (!String(dataset.license?.name || "").includes("Database Contents License (Db
 const adultPattern = /hentai|pornograph|erotic|adult|18[+]|nsfw|explicit sex/i;
 const japanesePattern = /[ぁ-んァ-ヶ一-龠々ー]/;
 const genreMap = new Map([
-  ["action","アクション"],["adventure","アドベンチャー"],["comedy","コメディ"],["drama","ドラマ"],
+  ["action","アクション"],["adventure","冒険"],["comedy","コメディ"],["drama","ドラマ"],
   ["fantasy","ファンタジー"],["horror","ホラー"],["mahou shoujo","魔法少女"],["magical girl","魔法少女"],
-  ["mecha","メカ"],["music","音楽"],["mystery","ミステリー"],["psychological","心理"],
+  ["mecha","メカ・ロボット"],["music","音楽"],["mystery","ミステリー"],["psychological","心理劇"],
   ["romance","恋愛"],["sci-fi","SF"],["science fiction","SF"],["slice of life","日常"],
   ["sports","スポーツ"],["supernatural","超常"],["thriller","サスペンス"],["suspense","サスペンス"],
 ]);
