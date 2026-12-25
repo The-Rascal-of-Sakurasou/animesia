@@ -570,11 +570,10 @@ async function searchAniListWorks(term) {
             add.textContent="追加しています…";
             const imported=await importAniListWork(item.id,add);
             if(imported){
-              add.textContent="作品の部屋を開く";
-              add.disabled=false;
-              add.className="button button-primary";
-              add.onclick=null;
-              add.addEventListener("click",()=>openWork(imported),{once:true});
+              const open=el("button","button button-primary","作品の部屋を開く");
+              open.type="button";
+              open.addEventListener("click",()=>openWork(imported));
+              add.replaceWith(open);
             }else{
               add.disabled=false;
               add.textContent="再試行";
