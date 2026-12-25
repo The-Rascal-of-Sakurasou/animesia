@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - "scripts/sync-anime-catalog.mjs"
+      - ".github/workflows/sync-anime-catalog.yml"
   workflow_dispatch:
     inputs:
       max_records:
