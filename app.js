@@ -223,7 +223,7 @@ function showPostReportForm(post, container) {
 async function blockUser(userId) {
   if(!session?.user||!userId||userId===session.user.id)return;
   if(!window.confirm("このアカウントをブロックしますか？相手の投稿とコメントはあなたに表示されなくなります。"))return;
-  const {error}=await supabase.from("community_user_blocks").insert({blocker_id:session.user.id,blocked_user_id:userId});
+  const {error}=await supabase.from("community_blocks").insert({blocker_id:session.user.id,blocked_id:userId});
   if(error&&error.code!=="23505"){showToast("ブロックできませんでした。");console.error(error);return;}
   showToast("アカウントをブロックしました。");
   loadHomeFeed();loadTheoryFeed();
@@ -471,18 +471,18 @@ async function loadBlockList() {
   if(!session?.user){panel.hidden=true;return;}
   panel.hidden=false;
   panel.replaceChildren(el("h2","","ブロック中のアカウント"));
-  const {data,error}=await supabase.from("community_user_blocks").select("blocked_user_id").order("created_at",{ascending:false});
+  const {data,error}=await supabase.from("community_blocks").select("blocked_id").order("created_at",{ascending:false});
   if(error){panel.append(el("p","muted-copy","ブロック一覧を取得できませんでした。"));return;}
   if(!data?.length){panel.append(el("p","muted-copy","ブロック中のアカウントはありません。"));return;}
-  const profiles=await fetchProfiles(data.map(row=>row.blocked_user_id));
+  const profiles=await fetchProfiles(data.map(row=>row.blocked_id));
   data.forEach(row=>{
-    const userId=row.blocked_user_id;
+    const userId=row.blocked_id;
     const item=el("div","block-list-item");
     item.append(el("span","",profiles[userId]?.display_name||profiles[userId]?.username||"ユーザー"));
     const unblock=el("button","post-action","ブロック解除");unblock.type="button";
     unblock.addEventListener("click",async()=>{
       unblock.disabled=true;
-      const {error:removeError}=await supabase.from("community_user_blocks").delete().eq("blocked_user_id",userId);
+      const {error:removeError}=await supabase.from("community_blocks").delete().eq("blocked_id",userId);
       if(removeError){unblock.disabled=false;showToast("ブロックを解除できませんでした。");return;}
       showToast("ブロックを解除しました。");
       loadBlockList();loadHomeFeed();loadTheoryFeed();if(selectedWork)loadWorkPosts(selectedWork.id);
