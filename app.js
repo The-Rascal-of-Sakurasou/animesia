@@ -155,7 +155,7 @@ async function togglePostLike(postId, button) {
   else ({error}=await supabase.from("community_likes").insert({post_id:postId,user_id:session.user.id}));
   if (error) { showToast("リアクションを更新できませんでした。"); console.error(error); }
   const count=await supabase.from("community_likes").select("post_id",{count:"exact",head:true}).eq("post_id",postId);
-  const nowLiked=!existing&&!error;
+  const nowLiked=error?Boolean(existing):!existing;
   button.textContent="いいね"+(count.count!==null&&count.count!==undefined?" "+count.count:"");
   button.classList.toggle("is-selected",nowLiked);
   button.setAttribute("aria-pressed",String(nowLiked));
@@ -463,6 +463,33 @@ async function loadMyProgress() {
   });
   replace(target,[wrap]);
 }
+async function loadBlockList() {
+  const profileSections=document.querySelector(".profile-sections");
+  if(!profileSections)return;
+  let panel=document.querySelector("#block-list-panel");
+  if(!panel){panel=el("section","block-list-panel");panel.id="block-list-panel";profileSections.insertAdjacentElement("afterend",panel);}
+  if(!session?.user){panel.hidden=true;return;}
+  panel.hidden=false;
+  panel.replaceChildren(el("h2","","ブロック中のアカウント"));
+  const {data,error}=await supabase.from("community_user_blocks").select("blocked_user_id").order("created_at",{ascending:false});
+  if(error){panel.append(el("p","muted-copy","ブロック一覧を取得できませんでした。"));return;}
+  if(!data?.length){panel.append(el("p","muted-copy","ブロック中のアカウントはありません。"));return;}
+  const profiles=await fetchProfiles(data.map(row=>row.blocked_user_id));
+  data.forEach(row=>{
+    const userId=row.blocked_user_id;
+    const item=el("div","block-list-item");
+    item.append(el("span","",profiles[userId]?.display_name||profiles[userId]?.username||"ユーザー"));
+    const unblock=el("button","post-action","ブロック解除");unblock.type="button";
+    unblock.addEventListener("click",async()=>{
+      unblock.disabled=true;
+      const {error:removeError}=await supabase.from("community_user_blocks").delete().eq("blocked_user_id",userId);
+      if(removeError){unblock.disabled=false;showToast("ブロックを解除できませんでした。");return;}
+      showToast("ブロックを解除しました。");
+      loadBlockList();loadHomeFeed();loadTheoryFeed();if(selectedWork)loadWorkPosts(selectedWork.id);
+    });
+    item.append(unblock);panel.append(item);
+  });
+}
 async function refreshProfile() {
   const summary=document.querySelector("#profile-summary");
   const authPanel=document.querySelector("#auth-panel");
@@ -476,6 +503,7 @@ async function refreshProfile() {
     document.querySelector("#profile-post-count").textContent="—";
     document.querySelector("#profile-theory-count").textContent="—";
     updateAccountBadge(null);
+    loadBlockList();
     return;
   }
   const {data:profile,error}=await supabase.from("community_profiles")
@@ -495,6 +523,7 @@ async function refreshProfile() {
   document.querySelector("#profile-watching-count").textContent=String(progressCount.count ?? 0);
   document.querySelector("#profile-post-count").textContent=String(postCount.count ?? 0);
   document.querySelector("#profile-theory-count").textContent=String(theoryCount.count ?? 0);
+  loadBlockList();
 }
 function updateAccountBadge(profile) {
   const box=document.querySelector(".account-placeholder");
