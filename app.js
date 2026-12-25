@@ -500,8 +500,16 @@ async function loadWorkPosts(workId) {
   const target=document.querySelector("#work-posts");
   if (!target || !selectedWork || String(selectedWork.id)!==String(workId)) return;
   releasePostImageUrls(target);
-  if (error) {replace(target,[el("div","empty-strip","投稿を読み込めませんでした。")]);return;}
-  if (!data?.length) {replace(target,[el("div","empty-strip","この作品の投稿はまだありません。最初の感想を残せます。")]);return;}
+  const sceneIndex=document.querySelector("#scene-index");
+  if (error) {
+    if(sceneIndex)replace(sceneIndex,[el("div","empty-strip","シーン別の会話を読み込めませんでした。")]);
+    replace(target,[el("div","empty-strip","投稿を読み込めませんでした。")]);return;
+  }
+  if (!data?.length) {
+    if(sceneIndex)replace(sceneIndex,[el("div","empty-strip","まだシーンに結び付いた投稿はありません。")]);
+    replace(target,[el("div","empty-strip","この作品の投稿はまだありません。最初の感想を残せます。")]);return;
+  }
+  if(sceneIndex)renderSceneIndex(data,sceneIndex);
   const postsWithImages=await resolvePostImages(data);
   const [profiles,resonances]=await Promise.all([
     fetchProfiles(postsWithImages.map(p=>p.user_id)),
@@ -509,6 +517,38 @@ async function loadWorkPosts(workId) {
   ]);
   if (!document.querySelector("#work-posts") || !selectedWork || String(selectedWork.id)!==String(workId)) return;
   replace(target,postsWithImages.map(post=>renderPost(post,selectedWork.title_ja,profiles[post.user_id],resonances[String(post.id)])));
+}
+function renderSceneIndex(posts,container) {
+  const buckets=new Map();
+  (posts||[]).forEach(post=>{
+    if(!post.episode_number || post.anchor_seconds===null || post.anchor_seconds===undefined)return;
+    const bucket=Math.floor(post.anchor_seconds/30);
+    const key=post.episode_number+":"+bucket;
+    if(!buckets.has(key))buckets.set(key,{episode:post.episode_number,bucket,posts:[]});
+    buckets.get(key).posts.push(post);
+  });
+  const ranked=[...buckets.values()].sort((a,b)=>b.posts.length-a.posts.length||a.episode-b.episode||a.bucket-b.bucket).slice(0,8);
+  if(!ranked.length){
+    replace(container,[el("p","muted-copy","話数とシーン位置を付けた投稿が集まると、ここに会話の密度が表示されます。")]);
+    return;
+  }
+  const list=el("div","scene-index-list");
+  ranked.forEach(item=>{
+    const start=item.bucket*30;
+    const toTime=seconds=>Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+    const button=el("button","scene-index-item");
+    button.type="button";
+    button.append(el("strong","", "第"+item.episode+"話"),el("span","",toTime(start)+"付近"),el("small","",item.posts.length+"件の会話"));
+    button.addEventListener("click",()=>{
+      const first=item.posts[0];
+      const target=document.querySelector('[data-post-id="'+first.id+'"]');
+      target?.scrollIntoView({behavior:"smooth",block:"center"});
+      target?.classList.add("scene-index-highlight");
+      window.setTimeout(()=>target?.classList.remove("scene-index-highlight"),1800);
+    });
+    list.append(button);
+  });
+  replace(container,[list]);
 }
 function renderWorkRoom() {
   const room=document.querySelector("#work-room");
@@ -679,12 +719,17 @@ function renderWorkRoom() {
     });
     composer.append(form);
   }
+  const sceneSection=el("section","scene-index-section");
+  sceneSection.append(el("div","section-heading-inline","シーンから会話を探す"));
+  const sceneIndex=el("div","scene-index");sceneIndex.id="scene-index";
+  sceneIndex.append(el("p","muted-copy","シーン別の会話を読み込んでいます。"));
+  sceneSection.append(sceneIndex);
   const postsSection=el("section","work-posts-section");
   postsSection.append(el("div","section-heading-inline","この作品の会話"));
   const posts=el("div","post-feed");posts.id="work-posts";
   posts.append(el("div","empty-strip","投稿を読み込んでいます。"));
   postsSection.append(posts);
-  room.replaceChildren(header,progress,composer,postsSection);
+  room.replaceChildren(header,progress,composer,sceneSection,postsSection);
 }
 async function loadMyProgress() {
   const target=document.querySelector("#my-progress-list");
