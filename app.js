@@ -283,7 +283,7 @@ function renderWorkRoom() {
     const spoilerText=el("label","","ネタバレを含む");spoilerText.htmlFor=spoilerCheck.id;
     spoilerRow.append(spoilerCheck,spoilerText);
     const spoilerLabel=el("label","spoiler-episode-field","どの話数まで見た人に公開するか");
-    const spoilerEpisode=document.createElement("input");spoilerEpisode.type="number";spoilerEpisode.min="1";spoilerEpisode.max=String(selectedWork.episode_count || 999);spoilerEpisode.placeholder="ネタバレの基準話数";spoilerLabel.append(spoilerEpisode);
+    const spoilerEpisodeInput=document.createElement("input");spoilerEpisodeInput.type="number";spoilerEpisodeInput.min="1";spoilerEpisodeInput.max=String(selectedWork.episode_count || 999);spoilerEpisodeInput.placeholder="ネタバレの基準話数";spoilerLabel.append(spoilerEpisodeInput);
     spoilerLabel.hidden=true;
     spoilerCheck.addEventListener("change",()=>{spoilerLabel.hidden=!spoilerCheck.checked;spoilerEpisode.required=spoilerCheck.checked;});
     const submit=el("button","button button-primary","投稿する");submit.type="submit";
@@ -294,18 +294,18 @@ function renderWorkRoom() {
       const text=body.value.trim();
       if(!text){showToast("本文を入力してください。");return;}
       const episodeNumber=anchor.value ? Number(anchor.value) : null;
-      const spoilerEpisode=spoilerCheck.checked ? Number(spoilerEpisode.value) : null;
+      const spoilerEpisodeValue=spoilerCheck.checked ? Number(spoilerEpisodeInput.value) : null;
       if(episodeNumber!==null && (!Number.isInteger(episodeNumber)||episodeNumber<1)){showToast("関連する話数を確認してください。");return;}
-      if(spoilerCheck.checked && (!Number.isInteger(spoilerEpisode)||spoilerEpisode<1)){showToast("ネタバレの基準話数を入力してください。");return;}
-      if(selectedWork.episode_count && ((episodeNumber && episodeNumber>selectedWork.episode_count)||(spoilerEpisode && spoilerEpisode>selectedWork.episode_count))){showToast("作品の話数を超えています。");return;}
+      if(spoilerCheck.checked && (!Number.isInteger(spoilerEpisodeValue)||spoilerEpisodeValue<1)){showToast("ネタバレの基準話数を入力してください。");return;}
+      if(selectedWork.episode_count && ((episodeNumber && episodeNumber>selectedWork.episode_count)||(spoilerEpisodeValue && spoilerEpisodeValue>selectedWork.episode_count))){showToast("作品の話数を超えています。");return;}
       submit.disabled=true;
       const {error}=await supabase.from("community_posts").insert({
         user_id:session.user.id,anime_work_id:selectedWork.id,body:text,post_type:type.value,
-        episode_number:episodeNumber,spoiler_episode:spoilerEpisode
+        episode_number:episodeNumber,spoiler_episode:spoilerEpisodeValue
       });
       submit.disabled=false;
       if(error){showToast("投稿できませんでした。");console.error(error);return;}
-      body.value="";anchor.value="";spoilerCheck.checked=false;spoilerLabel.hidden=true;spoilerEpisode.value="";spoilerEpisode.required=false;
+      body.value="";anchor.value="";spoilerCheck.checked=false;spoilerLabel.hidden=true;spoilerEpisodeInput.value="";spoilerEpisodeInput.required=false;
       showToast("投稿しました。");
       await loadWorkPosts(selectedWork.id);loadHomeFeed();loadTheoryFeed();
     });
