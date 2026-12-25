@@ -48,7 +48,9 @@ function sourceKey(url) {
   return `${host}:${path}`;
 }
 function getPrimarySource(sources) {
-  const valid = (sources || []).map(safeUrl).filter(Boolean).filter((u) => !new URL(u).hostname.toLowerCase().endsWith("anilist.co"));
+  const all = (sources || []).map(safeUrl).filter(Boolean);
+  if (all.some((u) => new URL(u).hostname.toLowerCase().replace(/^www\\./, "").endsWith("anilist.co"))) return { urls: [], primary: null };
+  const valid = all;
   valid.sort((a,b) => {
     const ah = new URL(a).hostname.replace(/^www\./,""), bh = new URL(b).hostname.replace(/^www\./,"");
     const ai = providerPriority.indexOf(ah), bi = providerPriority.indexOf(bh);
@@ -91,9 +93,6 @@ function mapRecord(item, updatedAt) {
     duration_seconds: Number.isInteger(item.duration?.value) ? item.duration.value : null,
     aggregated_score: Number.isFinite(item.score?.arithmeticMean) ? item.score.arithmeticMean : null,
     image_candidate_url: safeUrl(item.picture),
-    image_url: null,
-    image_rights_status: "unverified",
-    image_rights_source: null,
     metadata_source: "anime-offline-database",
     source_dataset: `ipkpjersi/anime-offline-database@${release.tag_name}`,
     source_license: "ODbL-1.0 + DbCL-1.0",
@@ -106,10 +105,10 @@ function mapRecord(item, updatedAt) {
 }
 const records = dataset.data.map(item => mapRecord(item, dataset.lastUpdate)).filter(Boolean);
 records.sort((a,b) => normalize(a.title_ja).localeCompare(normalize(b.title_ja)) || (a.release_year || 0) - (b.release_year || 0));
-const existingResponse = await fetch(`${supabaseUrl}/rest/v1/anime_works?select=title_ja,title_en,release_year,format&limit=1000`, { headers: apiHeaders });
+const existingResponse = await fetch(`${supabaseUrl}/rest/v1/anime_works?select=title_ja,title_en,synonyms,release_year,format&limit=1000`, { headers: apiHeaders });
 if (!existingResponse.ok) throw new Error(`Existing catalog lookup failed: HTTP ${existingResponse.status}`);
 const existing = await existingResponse.json();
-const existingKeys = new Set(existing.map(row => [normalize(row.title_ja),row.release_year || "",row.format || ""].join("|")));
+const existingKeys = new Set(existing.flatMap(row => [row.title_ja,row.title_en,...(row.synonyms || [])].filter(Boolean).map(title => [normalize(title),row.release_year || "",row.format || ""].join("|"))));
 const chosen = [];
 const seen = new Set();
 for (const row of records) {
@@ -124,11 +123,12 @@ for (let i=0; i<chosen.length; i+=100) {
   const batch = chosen.slice(i,i+100);
   const response = await fetch(`${supabaseUrl}/rest/v1/anime_works?on_conflict=catalog_key`, {
     method: "POST",
-    headers: { ...apiHeaders, Prefer: "resolution=merge-duplicates,return=minimal" },
+    headers: { ...apiHeaders, Prefer: "resolution=ignore-duplicates,return=representation" },
     body: JSON.stringify(batch),
   });
   if (!response.ok) throw new Error(`Catalog upsert failed at batch ${Math.floor(i/100)+1}: HTTP ${response.status} ${(await response.text()).slice(0,500)}`);
-  upserted += batch.length;
+  const inserted = await response.json();
+  upserted += Array.isArray(inserted) ? inserted.length : 0;
 }
 const summary = {
   datasetRelease: release.tag_name,
