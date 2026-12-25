@@ -42,3 +42,12 @@ Supabase の `public.anime_works` から `is_active=true` の作品のみ取得�
 - 作品データの不足や表記ゆれの改善
 - 配信先など、更新頻度の高い情報を扱う場合の確認日時・出典表示
 - 利用者の要望に基づく機能検証
+
+
+## カタログ拡張
+
+- `scripts/sync-anime-catalog.mjs` は、ODbL 1.0 / DbCL 1.0 の anime-offline-database から作品メタデータを最大10,000件まで追加します。
+- AniListを出典に含むレコードは取り込み対象から除外します。
+- 画像URLは権利未確認の候補として保存し、`image_rights_status = approved` になるまで表示しません。
+- 取り込みにはGitHub Actions Secretsの `SUPABASE_URL` と `SUPABASE_SERVICE_ROLE_KEY` が必要です。Service Role Keyは公開リポジトリ、ブラウザーコード、コミットに記載しないでください。
+- カタログの派生データはODbL 1.0 / DbCL 1.0の条件に従います。詳細は `data-sources.html` を参照してください。
