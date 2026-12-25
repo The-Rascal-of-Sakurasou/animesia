@@ -11,6 +11,7 @@ const $=s=>document.querySelector(s);
 let catalog=[],library={},activeTab="all",visibleCount=PAGE_SIZE,toastTimer;
 function readJSON(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||"null");return v??fallback}catch{return fallback}}
 function saveLibrary(){try{localStorage.setItem(LIST_KEY,JSON.stringify(library));if(currentUser){clearTimeout(librarySyncTimer);librarySyncTimer=setTimeout(syncCloudLibrary,700)}}catch{showToast("保存できません。ブラウザの空き容量を確認してください。")}}
+async function removeCloudLibraryEntry(id){if(!currentUser)return;const r=await supabase.from("community_library").delete().eq("user_id",currentUser.id).eq("work_id",Number(id));if(r.error)showToast("クラウド側の削除に失敗しました。")}
 function showToast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2400)}
 function text(value){return String(value??"")}
 function list(value){if(Array.isArray(value))return value.map(x=>text(x).trim()).filter(Boolean);if(typeof value==="string"&&value.trim())return value.split(/[、,;；]/).map(x=>x.trim()).filter(Boolean);return []}
@@ -103,7 +104,7 @@ function makeLibraryItem(work,id,entry){
  const select=document.createElement("select");select.className="status-select";select.setAttribute("aria-label",title.textContent+"の視聴状況");
  for(const [value,label] of Object.entries(STATUSES)){const option=document.createElement("option");option.value=value;option.textContent=label;select.append(option)}
  select.value=entry.status;select.addEventListener("change",()=>{library[id].status=select.value;library[id].updatedAt=Date.now();saveLibrary();renderAll()});
- const remove=document.createElement("button");remove.type="button";remove.className="remove-button";remove.textContent="リストから削除";remove.addEventListener("click",()=>{delete library[id];saveLibrary();renderAll();showToast("リストから削除しました。")});
+ const remove=document.createElement("button");remove.type="button";remove.className="remove-button";remove.textContent="リストから削除";remove.addEventListener("click",()=>{delete library[id];saveLibrary();removeCloudLibraryEntry(id);renderAll();showToast("リストから削除しました。")});
  actions.append(select,remove);item.append(info,actions);return item;
 }
 function renderLibrary(){
