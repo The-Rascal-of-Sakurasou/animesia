@@ -290,6 +290,12 @@ async function blockUser(userId) {
 }
 async function deleteOwnPost(postId) {
   if(!session?.user||!window.confirm("この投稿を削除しますか？"))return;
+  const {data:post}=await supabase.from("community_posts").select("image_path")
+    .eq("id",postId).eq("user_id",session.user.id).maybeSingle();
+  if(post?.image_path){
+    const {error:storageError}=await supabase.storage.from("post-images").remove([post.image_path]);
+    if(storageError) console.warn("Post image cleanup:",storageError.message);
+  }
   const {error}=await supabase.from("community_posts").update({deleted_at:new Date().toISOString()})
     .eq("id",postId).eq("user_id",session.user.id);
   if(error){showToast("投稿を削除できませんでした。");console.error(error);return;}
@@ -475,7 +481,7 @@ function renderWorkRoom() {
     const imageField=el("label","image-upload-field","画像を添付（任意）");
     const imageInput=document.createElement("input");
     imageInput.type="file";imageInput.accept="image/jpeg,image/png,image/webp";
-    const imageHelp=el("span","image-upload-help","JPEG・PNG・WebP／元画像10MBまで。投稿時に自動で縮小します。");
+    const imageHelp=el("span","image-upload-help","JPEG・PNG・WebP／元画像10MBまで。投稿時に自動で縮小します。自分が撮影・制作した画像、または投稿する権利のある画像を使用してください。");
     imageField.append(imageInput,imageHelp);
     const imagePreview=el("div","image-preview");
     imagePreview.hidden=true;
