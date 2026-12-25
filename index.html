@@ -1,80 +1,92 @@
 <!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f7f4">
-  <meta name="description" content="好きなアニメから、まだ知らない作品へ。作品データの共通点と違いをたどるアニメ発見サービス。">
-  <title>Animesia — 好きから、まだ知らない作品へ</title>
-  <link rel="preconnect" href="https://njertlohdpqdskhiftkw.supabase.co">
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f7f4">
+<meta name="description" content="Animesiaは、見たいアニメを探し、視聴予定を整理し、視聴状況を記録できるアニメライブラリです。">
+<title>Animesia — アニメを、自分のペースで。</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23d85f4b'/%3E%3Cpath d='M17 23V17h10M37 17h10v10M47 41v6H37M27 47H17V37' fill='none' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 23l3.5 7 7.5 2-7.5 2-3.5 7-3.5-7-7.5-2 7.5-2z' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://njertlohdpqdskhiftkw.supabase.co">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <a class="wordmark" href="./" aria-label="Animesia ホーム">Animesia<span>．</span></a>
-    <span class="header-note">ANIME DISCOVERY</span>
-    <a class="header-link" href="#about">このサービスについて</a>
-  </header>
-  <main>
-    <section class="hero">
-      <p class="eyebrow">FIND YOUR NEXT STORY</p>
-      <h1>好きな作品から、<br><em>まだ知らない作品</em>へ。</h1>
-      <p class="hero-copy">好きなアニメを起点に、作品データに記録された共通点と違いをたどります。<br class="desktop-only">ランキングではなく、自分だけの発見ルートをつくる場所です。</p>
-      <div class="hero-rule"><span></span><small>01 — START WITH WHAT YOU LOVE</small></div>
-    </section>
+<header class="site-header">
+<a class="brand" href="./" aria-label="Animesia ホーム">
+<svg class="brand-mark" viewBox="0 0 48 48" role="img" aria-label="Animesiaロゴ"><rect x="1" y="1" width="46" height="46" rx="13" fill="currentColor"/><path d="M12 18v-6h7M29 12h7v7M36 30v6h-7M19 36h-7v-7" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><path d="m24 16 3.4 6.6L34 26l-6.6 3.4L24 36l-3.4-6.6L14 26l6.6-3.4z" fill="#fff"/></svg>
+<span class="brand-name">Animesia</span>
+</a>
+<nav class="main-nav"><a href="#catalog">作品を探す</a><a href="#library">マイライブラリ</a></nav>
+<a class="header-cta" href="#catalog">作品を探す <span>↗</span></a>
+</header>
+<main>
+<section class="hero">
+<div class="hero-copy">
+<p class="eyebrow"><span class="eyebrow-dot"></span> YOUR PERSONAL ANIME LIBRARY</p>
+<h1>アニメを、<br><em>自分のペースで。</em></h1>
+<p class="hero-description">見たい作品を探す。あとで見る作品を整理する。<br>どこまで見たかを、いつでも確認する。</p>
+<div class="hero-actions"><a class="primary-link" href="#catalog">作品を探す <span>↗</span></a><a class="secondary-link" href="#library">ライブラリを見る</a></div>
+</div>
+<div class="hero-art" aria-hidden="true">
+<div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+<div class="art-card art-card-back"><span>YOUR LIST</span><i>03</i></div>
+<div class="art-card art-card-front"><span>NOW WATCHING</span><strong>物語の<br>つづきを。</strong><small>KEEP YOUR PLACE</small></div>
+<div class="art-spark">✳</div>
+</div>
+</section>
 
-    <section class="workspace" aria-labelledby="start-title">
-      <div class="section-heading">
-        <div><p class="eyebrow">YOUR STARTING POINT</p><h2 id="start-title">起点になる作品を選ぶ</h2></div>
-        <p class="section-aside">最大3作品</p>
-      </div>
-      <label class="search-label" for="work-search">作品名で検索</label>
-      <div class="search-wrap">
-        <span class="search-icon" aria-hidden="true">⌕</span>
-        <input id="work-search" type="search" autocomplete="off" placeholder="作品名を入力…" aria-describedby="search-help">
-        <button id="clear-search" class="clear-search" type="button" aria-label="検索を消去">×</button>
-      </div>
-      <p id="search-help" class="hint">日本語タイトル・英語タイトルで検索できます。</p>
-      <div id="search-results" class="search-results" aria-live="polite"><p class="muted">作品データを読み込んでいます。</p></div>
-      <div class="selected-area">
-        <div class="selected-head"><span>選択した作品</span><span id="selected-count">0 / 3</span></div>
-        <div id="selected-works" class="selected-works"><p class="empty-inline">検索結果から作品を追加してください。</p></div>
-      </div>
-      <div class="explore-controls">
-        <div class="mode-control">
-          <span class="control-label">発見の方向</span>
-          <div class="mode-switch" role="group" aria-label="発見の方向">
-            <button class="mode-button active" type="button" data-mode="near">共通点をたどる</button>
-            <button class="mode-button" type="button" data-mode="wide">違いを広げる</button>
-          </div>
-        </div>
-        <button id="discover-button" class="discover-button" type="button" disabled>この組み合わせから探す <span>↗</span></button>
-      </div>
-      <p class="method-note">作品の優劣や面白さを判定するものではありません。登録済みのジャンル・テーマ・制作情報などを比較します。</p>
-    </section>
+<section class="dashboard" aria-label="ライブラリの概要">
+<div class="dashboard-intro"><span class="eyebrow">YOUR LIBRARY</span><strong>視聴の記録</strong><small>このブラウザに保存されます</small></div>
+<div class="stat"><strong id="stat-total">0</strong><span>登録作品</span></div>
+<div class="stat"><strong id="stat-planned">0</strong><span>見たい</span></div>
+<div class="stat"><strong id="stat-watching">0</strong><span>視聴中</span></div>
+<div class="stat"><strong id="stat-completed">0</strong><span>視聴済み</span></div>
+</section>
 
-    <section id="discovery-section" class="discovery-section" aria-labelledby="discovery-title" hidden>
-      <div class="discovery-top">
-        <div><p class="eyebrow">YOUR DISCOVERY ROUTE</p><h2 id="discovery-title">次に出会う作品</h2></div>
-        <button id="reset-button" class="text-button" type="button">条件を変える ↗</button>
-      </div>
-      <p id="discovery-description" class="discovery-description"></p>
-      <div id="discovery-results" class="discovery-grid" aria-live="polite"></div>
-      <p class="data-disclaimer">表示内容は現在の作品データに基づく比較です。データが未登録の項目は比較に使っていません。</p>
-    </section>
+<section id="catalog" class="catalog-section">
+<div class="section-top">
+<div><p class="eyebrow">01 / EXPLORE</p><h2>作品を探す</h2><p class="section-lead">タイトルやジャンルから、次に見る作品を見つけましょう。</p></div>
+<span id="catalog-total" class="catalog-total">作品データを読み込み中</span>
+</div>
+<div class="filter-panel">
+<label class="search-field"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="作品名・英語タイトルで検索" autocomplete="off"><button id="clear-search" type="button" aria-label="検索を消去">×</button></label>
+<label class="filter-field"><span>ジャンル</span><select id="genre-filter"><option value="">すべて</option></select></label>
+<label class="filter-field"><span>作品形式</span><select id="format-filter"><option value="">すべて</option></select></label>
+<label class="filter-field"><span>公開年</span><select id="year-filter"><option value="">すべて</option></select></label>
+<button id="reset-filters" class="reset-button" type="button">条件をリセット</button>
+</div>
+<div class="result-toolbar"><span id="result-count">検索結果</span><label>並び順 <select id="sort-filter"><option value="title">タイトル順</option><option value="newest">公開年が新しい順</option><option value="oldest">公開年が古い順</option></select></label></div>
+<div id="catalog-grid" class="catalog-grid" aria-live="polite"><p class="empty-state">作品データを読み込んでいます。</p></div>
+<button id="load-more" class="load-more" type="button" hidden>もっと表示する</button>
+</section>
 
-    <section id="about" class="about-section">
-      <p class="eyebrow">A DIFFERENT WAY TO DISCOVER</p>
-      <h2>「似ている」だけで、<br>終わらせない。</h2>
-      <div class="about-grid">
-        <article><span>01</span><h3>好きな作品が出発点</h3><p>人気順ではなく、自分が選んだ作品から探索を始めます。</p></article>
-        <article><span>02</span><h3>共通点と違いを見える化</h3><p>何が一致し、どの登録情報が異なるのかを作品データに沿って示します。</p></article>
-        <article><span>03</span><h3>理由のない推薦をしない</h3><p>確認できるデータだけを比較し、情報がない項目は推測で補いません。</p></article>
-      </div>
-    </section>
-  </main>
-  <footer class="site-footer"><a class="wordmark" href="./">Animesia<span>．</span></a><span>作品との、新しい出会い方。</span><small>© 2026 Animesia</small></footer>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<section id="library" class="library-section">
+<div class="section-top">
+<div><p class="eyebrow">02 / MY COLLECTION</p><h2>マイライブラリ</h2><p class="section-lead">見たい作品も、視聴中の作品も、ここにまとめて管理。</p></div>
+<button id="export-list" class="outline-button" type="button">リストを書き出す ↓</button>
+</div>
+<div class="library-tabs" role="tablist" aria-label="視聴状況">
+<button class="library-tab active" data-status="all" type="button">すべて <span id="tab-all">0</span></button>
+<button class="library-tab" data-status="planned" type="button">見たい <span id="tab-planned">0</span></button>
+<button class="library-tab" data-status="watching" type="button">視聴中 <span id="tab-watching">0</span></button>
+<button class="library-tab" data-status="completed" type="button">視聴済み <span id="tab-completed">0</span></button>
+<button class="library-tab" data-status="paused" type="button">保留 <span id="tab-paused">0</span></button>
+</div>
+<div id="library-list" class="library-list" aria-live="polite"><p class="empty-state">まだ作品が登録されていません。作品を探して追加してください。</p></div>
+</section>
+
+<section class="how-section">
+<div class="how-heading"><p class="eyebrow">03 / MADE FOR YOUR ROUTINE</p><h2>好きな作品との時間を、<br>もっとスムーズに。</h2></div>
+<div class="how-grid">
+<article><span class="how-number">01</span><h3>探す</h3><p>タイトル・ジャンル・作品形式・公開年で絞り込めます。</p></article>
+<article><span class="how-number">02</span><h3>整理する</h3><p>「見たい」「視聴中」「視聴済み」「保留」に分けて管理できます。</p></article>
+<article><span class="how-number">03</span><h3>引き継ぐ</h3><p>リストをJSON形式で書き出し、別の端末へ手動で移せます。</p></article>
+</div>
+</section>
+<section class="brand-note"><span class="brand-note-mark">A.</span><div><p class="eyebrow">ANIMESIA</p><h2>あなたのアニメ時間に、<br>ちょうどいい居場所を。</h2></div></section>
+</main>
+<footer class="site-footer"><a class="brand" href="./"><svg class="brand-mark small" viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="currentColor"/><path d="M12 18v-6h7M29 12h7v7M36 30v6h-7M19 36h-7v-7" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><path d="m24 16 3.4 6.6L34 26l-6.6 3.4L24 36l-3.4-6.6L14 26l6.6-3.4z" fill="#fff"/></svg><span class="brand-name">Animesia</span></a><span>アニメを、自分のペースで。</span><small>© 2026 Animesia</small></footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
