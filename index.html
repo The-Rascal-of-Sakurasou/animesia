@@ -18,7 +18,7 @@
         <span class="brand-name">Animesia</span>
       </a>
 
-      <div class="sidebar-label">MENU</div>
+      <div class="sidebar-label">ナビゲーション</div>
       <nav class="primary-nav">
         <a class="nav-link is-active" href="#home" data-route="home"><span class="nav-icon">⌂</span><span>つづき</span></a>
         <a class="nav-link" href="#works" data-route="works"><span class="nav-icon">▤</span><span>作品の部屋</span></a>
@@ -39,7 +39,7 @@
     <div class="main-column">
       <header class="topbar">
         <button class="mobile-brand" type="button" data-route-button="home" aria-label="ホームへ">
-          <span class="brand-mark" aria-hidden="true"><span></span></span>
+          <img class="brand-symbol" src="./assets/animesia-mark.svg" alt="">
           <span class="brand-name">Animesia</span>
         </button><button class="topbar-search" type="button" data-route-button="discover" aria-label="作品や考察を探す"><span>⌕</span><span>検索</span><kbd>/</kbd></button>
         <button class="avatar-button" type="button" data-route-button="profile" aria-label="マイページ">A</button>
@@ -48,49 +48,49 @@
       <main id="main-content" tabindex="-1">
         <section class="page is-visible" id="page-home" data-page="home">
           <div class="page-heading">
-            <div><p class="eyebrow">CONTINUE</p><h1>つづき</h1><p class="page-description">見ているところから、アニメの話を始めよう。</p></div>
+            <div><p class="eyebrow">ホーム</p><h1>つづき</h1><p class="page-description">見ているところから、アニメの話を始めよう。</p></div>
             <span class="quiet-label">視聴位置に合わせた交流</span>
           </div>
           <section class="progress-panel">
-            <div class="progress-copy"><span class="panel-kicker">YOUR VIEWING POINT</span><h2>あなたの視聴状況</h2><p>視聴中の作品と話数を記録すると、あなたの進行度に合わせた投稿が表示されます。</p><button class="text-action" type="button" data-route-button="works">作品を登録する <span>→</span></button></div>
+            <div class="progress-copy"><span class="panel-kicker">視聴状況</span><h2>あなたの視聴状況</h2><p>視聴中の作品と話数を記録すると、あなたの進行度に合わせた投稿が表示されます。</p><button class="text-action" type="button" data-route-button="works">作品を登録する <span>→</span></button></div>
             <div class="progress-visual" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="progress-center"><span>▶</span></div><i class="orbit-dot dot-a"></i><i class="orbit-dot dot-b"></i></div>
           </section>
           <div id="my-progress-list" class="progress-list" aria-live="polite"></div>
-          <div class="section-heading"><div><p class="eyebrow">FROM YOUR POSITION</p><h2>今のあなたに見える会話</h2></div><span class="section-note">視聴位置を設定すると表示されます</span></div>
+          <div class="section-heading"><div><p class="eyebrow">タイムライン</p><h2>今のあなたに見える会話</h2></div><span class="section-note">視聴位置を設定すると表示されます</span></div>
           <div id="home-feed" class="post-feed" aria-live="polite"><div class="empty-panel"><span class="empty-symbol">◌</span><h3>投稿を読み込んでいます</h3><p>視聴位置に応じて閲覧できる投稿を取得します。</p></div></div>
-          <div class="section-heading compact"><div><p class="eyebrow">SAVED FOR LATER</p><h2>あとで読み返す</h2></div><button class="inline-link" type="button" data-route-button="theories">考察棚へ →</button></div>
+          <div class="section-heading compact"><div><p class="eyebrow">保存</p><h2>あとで読み返す</h2></div><button class="inline-link" type="button" data-route-button="theories">考察棚へ →</button></div>
           <div class="empty-strip">保存した感想や考察は、ここからいつでも読み返せます。</div>
         </section>
 
         <section class="page" id="page-works" data-page="works">
-          <div class="page-heading"><div><p class="eyebrow">WORK ROOMS</p><h1>作品の部屋</h1><p class="page-description">作品ごとに、感想・話数ごとの会話・考察をひとつの場所へ。</p></div></div>
+          <div class="page-heading"><div><p class="eyebrow">作品</p><h1>作品の部屋</h1><p class="page-description">作品ごとに、感想・話数ごとの会話・考察をひとつの場所へ。</p></div></div>
           <div class="search-panel"><span>⌕</span><input id="work-search" type="search" placeholder="作品名から探す" autocomplete="off"><kbd>検索</kbd></div>
           <div id="works-results" class="works-results" aria-live="polite"><div class="empty-strip">作品データを読み込んでいます。</div></div>
           <section id="work-room" class="work-room" hidden></section>
         </section>
 
         <section class="page" id="page-discover" data-page="discover">
-          <div class="page-heading"><div><p class="eyebrow">DISCOVER</p><h1>発見</h1><p class="page-description">作品だけでなく、感性や解釈から新しいアニメと出会う。</p></div></div>
+          <div class="page-heading"><div><p class="eyebrow">見つける</p><h1>発見</h1><p class="page-description">作品だけでなく、感性や解釈から新しいアニメと出会う。</p></div></div>
           <div class="discover-search"><span>⌕</span><input id="discover-search" type="search" placeholder="作品・テーマ・感想・考察を検索"><button type="button" id="discover-submit">検索</button></div>
           <div id="discover-results" class="discover-results" aria-live="polite"></div>
           <div class="discovery-grid">
-            <article class="discovery-card discovery-wide"><span class="card-index">01 / WORKS</span><h2>作品から探す</h2><p>タイトルやジャンル、テーマを手がかりに。</p><button class="text-action" type="button" data-route-button="works">作品の部屋へ →</button></article>
-            <article class="discovery-card"><span class="card-index">02 / PERSPECTIVES</span><h2>感性から探す</h2><p>好きな展開や物語の特徴を起点に。</p></article>
-            <article class="discovery-card"><span class="card-index">03 / IDEAS</span><h2>考察から探す</h2><p>誰かの解釈から、次の作品へ。</p><button class="text-action" type="button" data-route-button="theories">考察棚へ →</button></article>
+            <article class="discovery-card discovery-wide"><span class="card-index">01　作品</span><h2>作品から探す</h2><p>タイトルやジャンル、テーマを手がかりに。</p><button class="text-action" type="button" data-route-button="works">作品の部屋へ →</button></article>
+            <article class="discovery-card"><span class="card-index">02　テーマ</span><h2>感性から探す</h2><p>好きな展開や物語の特徴を起点に。</p></article>
+            <article class="discovery-card"><span class="card-index">03　考察</span><h2>考察から探す</h2><p>誰かの解釈から、次の作品へ。</p><button class="text-action" type="button" data-route-button="theories">考察棚へ →</button></article>
           </div>
         </section>
 
         <section class="page" id="page-theories" data-page="theories">
-          <div class="page-heading"><div><p class="eyebrow">THEORY SHELF</p><h1>考察棚</h1><p class="page-description">気づきや仮説を残し、根拠と一緒に育てていく。</p></div><span class="quiet-label">自分のペースで保存</span></div>
-          <div class="theory-intro"><div><span class="panel-kicker">IDEAS THAT GROW</span><h2>見終わったあとも、考え続けられる。</h2><p>投稿を保存するだけでなく、根拠・別の解釈・更新履歴をひとつにまとめる場所です。</p></div><div class="theory-mark" aria-hidden="true">◇</div></div>
+          <div class="page-heading"><div><p class="eyebrow">考察</p><h1>考察棚</h1><p class="page-description">気づきや仮説を残し、根拠と一緒に育てていく。</p></div><span class="quiet-label">自分のペースで保存</span></div>
+          <div class="theory-intro"><div><span class="panel-kicker">考察を残す</span><h2>見終わったあとも、考え続けられる。</h2><p>投稿を保存するだけでなく、根拠・別の解釈・更新履歴をひとつにまとめる場所です。</p></div><div class="theory-mark" aria-hidden="true">◇</div></div>
           <div id="theory-feed" class="post-feed"><div class="empty-panel roomy"><span class="empty-symbol">◇</span><h3>考察を読み込んでいます</h3><p>作品ごとの考察投稿を取得します。</p></div></div>
         </section>
 
         <section class="page" id="page-profile" data-page="profile">
-          <div class="page-heading"><div><p class="eyebrow">MY SPACE</p><h1>マイページ</h1><p class="page-description">視聴状況、投稿、保存した考察をまとめる場所。</p></div></div>
-          <div class="profile-card" id="profile-summary"><div class="profile-avatar">A</div><div><h2>ゲスト</h2><p>閲覧モードで利用中です。</p></div><span class="guest-tag">GUEST</span></div>
+          <div class="page-heading"><div><p class="eyebrow">アカウント</p><h1>マイページ</h1><p class="page-description">視聴状況、投稿、保存した考察をまとめる場所。</p></div></div>
+          <div class="profile-card" id="profile-summary"><div class="profile-avatar">A</div><div><h2>ゲスト</h2><p>閲覧モードで利用中です。</p></div><span class="guest-tag">ゲスト</span></div>
           <section class="auth-panel" id="auth-panel">
-            <div class="auth-heading"><span class="panel-kicker">ACCOUNT</span><h2>ログイン / 新規登録</h2><p>投稿と視聴位置の保存にはアカウントが必要です。</p></div>
+            <div class="auth-heading"><span class="panel-kicker">アカウント</span><h2>ログイン / 新規登録</h2><p>投稿と視聴位置の保存にはアカウントが必要です。</p></div>
             <form id="auth-form" class="auth-form">
               <label>メールアドレス<input id="auth-email" type="email" autocomplete="email" required maxlength="254" placeholder="name@example.com"></label>
               <label>パスワード<input id="auth-password" type="password" autocomplete="current-password" required minlength="8" placeholder="8文字以上"></label>
@@ -105,7 +105,7 @@
         </section>
       </main>
 
-      <footer class="main-footer"><span class="footer-brand">Animesia</span><span>日本語版 · 開発中</span></footer>
+      <footer class="main-footer"><span class="footer-brand">Animesia</span><span>日本語</span></footer>
     </div>
   </div>
 
