@@ -21,7 +21,7 @@ jobs:
           node-version: "22"
       - name: Import licensed anime metadata
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_URL: https://njertlohdpqdskhiftkw.supabase.co
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           MAX_RECORDS: ${{ inputs.max_records || '10000' }}
         run: node scripts/sync-anime-catalog.mjs
