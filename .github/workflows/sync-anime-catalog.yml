@@ -1,5 +1,9 @@
 name: Sync anime catalog
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/sync-anime-catalog.mjs"
   workflow_dispatch:
     inputs:
       max_records:
