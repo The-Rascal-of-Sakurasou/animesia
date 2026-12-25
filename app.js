@@ -110,7 +110,7 @@ async function importLibrary(file){
   let added=0,updated=0;
   for(const item of payload.items){
    const id=String(item?.id??"");
-   if(!/^\\d+$/.test(id)||!STATUSES[item?.status])continue;
+   if(!/^\d+$/.test(id)||!STATUSES[item?.status])continue;
    if(library[id])updated++;else added++;
    library[id]={status:item.status,note:"",updatedAt:Number(item.updatedAt)||Date.now()};
   }
