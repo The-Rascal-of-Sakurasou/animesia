@@ -29,7 +29,7 @@ if (!String(dataset.license?.name || "").includes("Database Contents License (Db
   throw new Error("Expected DbCL terms were not present. Import stopped.");
 }
 
-const adultPattern = /hentai|pornograph|erotic|adult content|18\+|nsfw|explicit sex/i;
+const adultPattern = /hentai|pornograph|erotic|adult|18\\+|nsfw|explicit sex/i;
 const japanesePattern = /[ぁ-んァ-ヶ一-龠々ー]/;
 const genreMap = new Map([
   ["action","アクション"],["adventure","アドベンチャー"],["comedy","コメディ"],["drama","ドラマ"],
@@ -49,10 +49,10 @@ function sourceKey(url) {
 }
 function getPrimarySource(sources) {
   const all = (sources || []).map(safeUrl).filter(Boolean);
-  if (all.some((u) => new URL(u).hostname.toLowerCase().replace(/^www\\./, "").endsWith("anilist.co"))) return { urls: [], primary: null };
+  if (all.some((u) => new URL(u).hostname.toLowerCase().replace(/^www[.]/, "").endsWith("anilist.co"))) return { urls: [], primary: null };
   const valid = all;
   valid.sort((a,b) => {
-    const ah = new URL(a).hostname.replace(/^www\./,""), bh = new URL(b).hostname.replace(/^www\./,"");
+    const ah = new URL(a).hostname.replace(/^www[.]/,""), bh = new URL(b).hostname.replace(/^www[.]/,"");
     const ai = providerPriority.indexOf(ah), bi = providerPriority.indexOf(bh);
     return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi) || a.localeCompare(b);
   });
