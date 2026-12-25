@@ -4,6 +4,31 @@
 <main style="padding-top:56px;padding-bottom:80px;max-width:850px"><p class="eyebrow">DATA & ATTRIBUTION</p><h1 style="font-family:var(--serif);font-weight:500;font-size:38px">データ出典・利用条件</h1>
 <p style="color:var(--muted);font-size:13px">Animesiaは、作品情報と画像素材を別々に扱い、出典と利用条件を記録します。</p>
 <section style="margin-top:40px"><h2 style="font-family:var(--serif);font-weight:500">アニメ作品メタデータ</h2><p>作品カタログの拡張データには、anime-offline-database（ipkpjersiによる継続版）を利用します。データベースは Open Database License (ODbL) 1.0 および Database Contents License (DbCL) 1.0 の条件に従います。</p><p><a href="https://github.com/ipkpjersi/anime-offline-database" target="_blank" rel="noopener noreferrer">データセットのリポジトリ</a> ／ <a href="https://github.com/ipkpjersi/anime-offline-database/releases" target="_blank" rel="noopener noreferrer">更新履歴・配布データ</a> ／ <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL 1.0</a></p><p>出典データに含まれる各サービスのURLは、作品の照合・出典確認に使用します。AniListを出典に含むレコードは一括取り込み対象から除外します。</p></section>
+<section style="margin-top:28px;padding:20px;background:#fff;border:1px solid var(--line);border-radius:4px"><h2 style="font-family:var(--serif);font-weight:500">カタログデータの公開</h2><p>ODbL対象の作品メタデータは、機械可読なJSON形式で書き出せます。</p><button id="download-catalog" class="primary-link" type="button">作品データをダウンロード <span>↓</span></button><p id="download-status" style="font-size:11px;color:var(--muted)" aria-live="polite"></p></section>
 <section style="margin-top:34px"><h2 style="font-family:var(--serif);font-weight:500">キービジュアル・画像</h2><p>データセットに含まれる画像URLは候補情報として扱います。画像の著作権・利用許諾はメタデータのライセンスとは別であるため、権利を確認できるまでサイト上には表示しません。確認済み画像のみ、画像の出典・利用条件を記録したうえで表示します。</p></section>
 <section style="margin-top:34px"><h2 style="font-family:var(--serif);font-weight:500">データの精度</h2><p>作品タイトル・公開年・形式・制作会社・ジャンルなどは、出典データと照合して登録します。出典間で情報が異なる場合や日本語タイトルが確認できない場合は、誤った値を補完せず、未確認として扱います。</p></section>
-<p style="margin-top:50px"><a href="./">← Animesiaに戻る</a></p></main></body></html>
+<p style="margin-top:50px"><a href="./">← Animesiaに戻る</a></p></main>
+<script type="module">
+const button=document.querySelector("#download-catalog");
+const status=document.querySelector("#download-status");
+button.addEventListener("click",async()=>{
+ button.disabled=true;status.textContent="カタログを取得しています…";
+ try{
+  const base="https://njertlohdpqdskhiftkw.supabase.co/rest/v1/anime_works";
+  const key="sb_publishable_fG-Rdx5V5u601L3SRwlaCQ_fFYSCzSd";
+  const fields="catalog_key,title_ja,title_en,title_original,synonyms,source_tags,source_urls,release_year,format,genres,studios,producers,episode_count,distribution_status,season,duration_seconds,aggregated_score,metadata_source,source_dataset,source_license,source_updated_at,image_candidate_url,image_rights_status,image_rights_source";
+  const rows=[];let offset=0;const size=1000;let total=null;
+  while(total===null||offset<total){
+   const response=await fetch(base+"?select="+encodeURIComponent(fields)+"&is_active=eq.true&order=title_ja.asc",{headers:{apikey:key,Authorization:"Bearer "+key,"Range-Unit":"items","Range":offset+"-"+(offset+size-1),"Prefer":"count=exact"}});
+   if(!response.ok)throw new Error("HTTP "+response.status);
+   const batch=await response.json();const range=response.headers.get("content-range");const match=range&&range.match(/\/(\d+)$/);
+   if(match)total=Number(match[1]);rows.push(...batch);offset+=batch.length;if(batch.length<size)break;
+  }
+  const payload={name:"Animesia catalog",license:"ODbL-1.0 + DbCL-1.0",source:"https://github.com/ipkpjersi/anime-offline-database",exportedAt:new Date().toISOString(),records:rows};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="animesia-catalog.json";a.click();URL.revokeObjectURL(url);
+  status.textContent=rows.length.toLocaleString("ja-JP")+"作品を書き出しました。";
+ }catch(error){status.textContent="ダウンロードに失敗しました。時間をおいて再度お試しください。";console.error(error)}
+ finally{button.disabled=false}
+});
+</script></body></html>
