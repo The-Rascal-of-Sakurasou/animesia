@@ -160,12 +160,18 @@ function renderPost(post, workTitle, profile) {
   card.append(actions, comments);
   return card;
 }
+function releasePostImageUrls(container) {
+  if (!container) return;
+  container.querySelectorAll(".post-image-link img").forEach((image) => {
+    if (image.src.startsWith("blob:")) URL.revokeObjectURL(image.src);
+  });
+}
 async function resolvePostImages(posts) {
   return Promise.all((posts || []).map(async (post) => {
     if (!post.image_path) return post;
-    const { data, error } = await supabase.storage.from("post-images").createSignedUrl(post.image_path, 3600);
+    const { data, error } = await supabase.storage.from("post-images").download(post.image_path);
     if (error) console.warn("Post image access:", error.message);
-    return { ...post, image_url: data?.signedUrl || null };
+    return { ...post, image_url: data ? URL.createObjectURL(data) : null };
   }));
 }
 function preparePostImage(file) {
@@ -308,6 +314,7 @@ async function fetchWorks(ids) {
 async function loadHomeFeed() {
   const target = document.querySelector("#home-feed");
   if (!target) return;
+  releasePostImageUrls(target);
   const {data:posts,error} = await supabase.from("community_posts")
     .select("id,user_id,anime_work_id,body,created_at,episode_number,spoiler_episode,post_type,image_path")
     .order("created_at",{ascending:false}).limit(30);
@@ -324,6 +331,7 @@ async function loadHomeFeed() {
 async function loadTheoryFeed() {
   const target = document.querySelector("#theory-feed");
   if (!target) return;
+  releasePostImageUrls(target);
   const {data:posts,error} = await supabase.from("community_posts")
     .select("id,user_id,anime_work_id,body,created_at,episode_number,spoiler_episode,post_type,image_path")
     .eq("post_type","theory").order("created_at",{ascending:false}).limit(40);
@@ -396,6 +404,7 @@ async function loadWorkPosts(workId) {
     .eq("anime_work_id",workId).order("created_at",{ascending:false}).limit(60);
   const target=document.querySelector("#work-posts");
   if (!target || !selectedWork || String(selectedWork.id)!==String(workId)) return;
+  releasePostImageUrls(target);
   if (error) {replace(target,[el("div","empty-strip","投稿を読み込めませんでした。")]);return;}
   if (!data?.length) {replace(target,[el("div","empty-strip","この作品の投稿はまだありません。最初の感想を残せます。")]);return;}
   const postsWithImages=await resolvePostImages(data);
