@@ -403,3 +403,24 @@ main{width:min(100%,1120px);padding-top:56px}
  .work-progress-card,.composer-card{padding:15px}
  .discovery-card{padding:20px}
 }
+
+
+/* Compact brand mark and post image support */
+.brand-symbol{width:24px;height:24px;display:block;flex:none;object-fit:contain}
+.mobile-brand .brand-symbol{width:21px;height:21px}
+.brand-name{font-size:20px}
+.mobile-brand .brand-name{font-size:19px}
+.image-upload-field{display:flex;flex-direction:column;gap:7px;padding:12px 14px;border:1px solid var(--line);border-radius:7px;background:#fbfcfa;color:#59645d;font-size:11px}
+.image-upload-field input[type="file"]{max-width:100%;font-size:11px;color:var(--muted)}
+.image-upload-help{font-size:10px;color:var(--muted)}
+.image-preview{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;padding:10px;border:1px solid var(--line);border-radius:7px;background:#fbfcfa}
+.image-preview[hidden]{display:none}
+.image-preview img{display:block;max-width:min(100%,320px);max-height:220px;object-fit:contain;border-radius:5px}
+.post-image-link{display:block;width:fit-content;max-width:100%;margin:12px 0 4px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#f4f5f2}
+.post-image-link img{display:block;max-width:100%;max-height:560px;width:auto;height:auto;object-fit:contain}
+@media(max-width:760px){
+  .brand-symbol{width:21px;height:21px}
+  .mobile-brand .brand-symbol{width:20px;height:20px}
+  .brand-name,.mobile-brand .brand-name{font-size:18px}
+  .post-image-link img{max-height:420px}
+}
