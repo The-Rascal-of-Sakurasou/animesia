@@ -21,6 +21,7 @@ let selectedWorkProgress = null;
 let toastTimer = null;
 let workSearchTimer = null;
 let discoverySearchTimer = null;
+let anilistSearchController = null;
 
 function normalizeRoute(value) {
   const route = String(value || "").replace(/^#\/?/, "").split(/[/?]/)[0];
@@ -439,12 +440,14 @@ async function loadWorks(query = "") {
   if (!target) return;
   const search = query.trim();
   let request = supabase.from("anime_works")
-    .select("id,title_ja,release_year,format,genres,episode_count,image_url,image_rights_status")
+    .select("id,title_ja,title_en,release_year,format,genres,episode_count,image_url,image_rights_status,catalog_key,official_url")
     .eq("is_active",true).order("title_ja",{ascending:true}).limit(60);
   if (search) request = request.ilike("title_ja","%" + search + "%");
   const {data,error}=await request;
+  if (search.length >= 2) searchAniListWorks(search);
+  else clearAniListResults();
   if (error) { replace(target,[el("div","empty-strip","作品データを読み込めませんでした。")]); return; }
-  if (!data?.length) { replace(target,[el("div","empty-strip","該当する作品が見つかりませんでした。")]); return; }
+  if (!data?.length) { replace(target,[el("div","empty-strip",search ? "Animesia内には該当作品がありません。AniList検索も確認してください。" : "作品データがありません。")]); return; }
   const cards=data.map(work=>{
     const button=el("button","work-result");
     button.type="button";
@@ -462,6 +465,99 @@ async function loadWorks(query = "") {
     return button;
   });
   replace(target,cards);
+}
+function clearAniListResults() {
+  if (anilistSearchController) anilistSearchController.abort();
+  anilistSearchController = null;
+  const target=document.querySelector("#anilist-results");
+  if(target)replace(target,[]);
+}
+async function searchAniListWorks(term) {
+  const target=document.querySelector("#anilist-results");
+  if(!target)return;
+  if(anilistSearchController)anilistSearchController.abort();
+  const controller=new AbortController();
+  anilistSearchController=controller;
+  replace(target,[el("p","muted-copy","AniListから作品を検索しています…")]);
+  const query=`query ($search: String) {
+    Page(page: 1, perPage: 8) {
+      media(type: ANIME, search: $search, isAdult: false, sort: SEARCH_MATCH) {
+        id
+        title { romaji english native }
+        synonyms
+        coverImage { extraLarge large }
+        seasonYear
+        format
+        episodes
+        siteUrl
+      }
+    }
+  }`;
+  try {
+    const response=await fetch("https://graphql.anilist.co",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({query,variables:{search:term}}),
+      signal:controller.signal
+    });
+    if(!response.ok)throw new Error("AniList API returned "+response.status);
+    const payload=await response.json();
+    if(payload.errors?.length)throw new Error(payload.errors[0].message || "AniList query failed");
+    const media=payload.data?.Page?.media || [];
+    if(controller.signal.aborted)return;
+    const keys=media.map(item=>"anilist:"+item.id);
+    let localByKey={};
+    if(keys.length){
+      const {data,error}=await supabase.from("anime_works")
+        .select("id,title_ja,title_en,release_year,format,episode_count,image_url,image_rights_status,catalog_key")
+        .eq("is_active",true).in("catalog_key",keys);
+      if(!error)localByKey=Object.fromEntries((data||[]).map(item=>[item.catalog_key,item]));
+    }
+    const section=el("section","anilist-results-section");
+    section.append(el("div","anilist-results-heading","AniListから見つかった作品"));
+    if(!media.length){
+      section.append(el("p","muted-copy","AniListでも該当作品が見つかりませんでした。"));
+    }else{
+      const list=el("div","anilist-results-list");
+      media.forEach(item=>{
+        const card=el("article","anilist-result-card");
+        const cover=item.coverImage?.extraLarge || item.coverImage?.large;
+        if(cover){
+          const image=document.createElement("img");
+          image.src=cover;image.alt="";image.loading="lazy";image.decoding="async";
+          image.referrerPolicy="no-referrer";
+          card.append(image);
+        }
+        const copy=el("div","anilist-result-copy");
+        const title=item.title?.native || item.title?.romaji || item.title?.english || "名称未設定";
+        copy.append(el("strong","",title));
+        const meta=[item.seasonYear,item.format,item.episodes ? item.episodes+"話" : null].filter(Boolean).join(" ・ ");
+        if(meta)copy.append(el("span","",meta));
+        const actions=el("div","anilist-result-actions");
+        const local=localByKey["anilist:"+item.id];
+        if(local){
+          const open=el("button","button button-primary","作品の部屋を開く");
+          open.type="button";open.addEventListener("click",()=>openWork(local));actions.append(open);
+        }else{
+          const pending=el("span","anilist-not-in-catalog","Animesiaの作品一覧には未登録");
+          actions.append(pending);
+        }
+        if(item.siteUrl){
+          const external=el("a","anilist-external-link","AniListで詳細を見る");
+          external.href=item.siteUrl;external.target="_blank";external.rel="noopener noreferrer";
+          actions.append(external);
+        }
+        copy.append(actions);card.append(copy);list.append(card);
+      });
+      section.append(list);
+    }
+    section.append(el("p","anilist-attribution","作品情報・キービジュアル提供：AniList。検索時に取得し、Animesia側には検索結果を一括保存しません。"));
+    if(!controller.signal.aborted)replace(target,[section]);
+  }catch(error){
+    if(error.name==="AbortError")return;
+    console.warn("AniList search:",error);
+    replace(target,[el("p","muted-copy","AniList検索に接続できませんでした。時間をおいて再試行してください。")]);
+  }
 }
 async function openWork(work) {
   selectedWork=work;
