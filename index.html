@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f4">
+  <meta name="description" content="Animesia — 視聴の進み具合を起点に、アニメの感想や考察を深める場所。">
+  <title>Animesia</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='19' fill='%23252b28'/%3E%3Cpath d='M16 43 30 15h4l14 28M23 31h18' fill='none' stroke='%23f7f7f4' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="メインメニュー">
+      <a class="brand" href="#home" aria-label="Animesia ホーム">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span class="brand-name">Animesia</span>
+      </a>
+
+      <div class="sidebar-label">MENU</div>
+      <nav class="primary-nav">
+        <a class="nav-link is-active" href="#home" data-route="home"><span class="nav-icon">⌂</span><span>つづき</span></a>
+        <a class="nav-link" href="#works" data-route="works"><span class="nav-icon">▤</span><span>作品の部屋</span></a>
+        <a class="nav-link" href="#discover" data-route="discover"><span class="nav-icon">⌕</span><span>発見</span></a>
+        <a class="nav-link" href="#theories" data-route="theories"><span class="nav-icon">◇</span><span>考察棚</span></a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-divider"></div>
+        <a class="nav-link" href="#profile" data-route="profile"><span class="nav-icon">○</span><span>マイページ</span></a>
+        <div class="account-placeholder">
+          <span class="avatar-placeholder">A</span>
+          <span><strong>ゲスト</strong><small>閲覧モード</small></span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <button class="mobile-brand" type="button" data-route-button="home" aria-label="ホームへ">
+          <span class="brand-mark" aria-hidden="true"><span></span></span>
+          <span class="brand-name">Animesia</span>
+        </button>
+        <div class="topbar-context" id="topbar-context">あなたの視聴位置から、話せる場所へ。</div>
+        <button class="topbar-search" type="button" data-route-button="discover" aria-label="作品や考察を探す"><span>⌕</span><span>検索</span><kbd>/</kbd></button>
+        <button class="avatar-button" type="button" data-route-button="profile" aria-label="マイページ">A</button>
+      </header>
+
+      <main id="main-content" tabindex="-1">
+        <section class="page is-visible" id="page-home" data-page="home">
+          <div class="page-heading">
+            <div><p class="eyebrow">CONTINUE</p><h1>つづき</h1><p class="page-description">見ているところから、アニメの話を始めよう。</p></div>
+            <span class="quiet-label">視聴位置に合わせた交流</span>
+          </div>
+          <section class="progress-panel">
+            <div class="progress-copy"><span class="panel-kicker">YOUR VIEWING POINT</span><h2>あなたの視聴状況</h2><p>視聴中の作品を登録すると、同じところまで見た人の感想や会話が見つかります。</p><button class="text-action" type="button" data-route-button="works">作品を登録する <span>→</span></button></div>
+            <div class="progress-visual" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="progress-center"><span>▶</span></div><i class="orbit-dot dot-a"></i><i class="orbit-dot dot-b"></i></div>
+          </section>
+          <div class="section-heading"><div><p class="eyebrow">FROM YOUR POSITION</p><h2>今のあなたに見える会話</h2></div><span class="section-note">視聴位置を設定すると表示されます</span></div>
+          <div class="empty-panel"><span class="empty-symbol">◌</span><h3>ここから会話が広がります</h3><p>視聴中の作品と話数を登録すると、先の展開を知らずに読める投稿がここに集まります。</p><button class="button button-secondary" type="button" data-route-button="works">作品を見つける</button></div>
+          <div class="section-heading compact"><div><p class="eyebrow">SAVED FOR LATER</p><h2>あとで読み返す</h2></div><button class="inline-link" type="button" data-route-button="theories">考察棚へ →</button></div>
+          <div class="empty-strip">保存した感想や考察は、ここからいつでも読み返せます。</div>
+        </section>
+
+        <section class="page" id="page-works" data-page="works">
+          <div class="page-heading"><div><p class="eyebrow">WORK ROOMS</p><h1>作品の部屋</h1><p class="page-description">作品ごとに、感想・話数ごとの会話・考察をひとつの場所へ。</p></div></div>
+          <div class="search-panel"><span>⌕</span><input id="work-search" type="search" placeholder="作品名から探す" autocomplete="off"><kbd>Enter</kbd></div>
+          <div class="filter-row"><button class="filter-chip is-selected" type="button">すべて</button><button class="filter-chip" type="button">TVアニメ</button><button class="filter-chip" type="button">映画</button><button class="filter-chip" type="button">OVA・その他</button></div>
+          <div class="empty-panel roomy"><span class="empty-symbol">▤</span><h3>作品データを準備しています</h3><p>作品情報の出典と利用条件を確認したうえで、順次公開します。</p></div>
+        </section>
+
+        <section class="page" id="page-discover" data-page="discover">
+          <div class="page-heading"><div><p class="eyebrow">DISCOVER</p><h1>発見</h1><p class="page-description">作品だけでなく、感性や解釈から新しいアニメと出会う。</p></div></div>
+          <div class="discover-search"><span>⌕</span><input id="discover-search" type="search" placeholder="作品・テーマ・感想・考察を検索"><button type="button" id="discover-submit">検索</button></div>
+          <div class="discovery-grid">
+            <article class="discovery-card discovery-wide"><span class="card-index">01 / WORKS</span><h2>作品から探す</h2><p>タイトルやジャンル、テーマを手がかりに。</p><button class="text-action" type="button" data-route-button="works">作品の部屋へ →</button></article>
+            <article class="discovery-card"><span class="card-index">02 / PERSPECTIVES</span><h2>感性から探す</h2><p>好きな展開や物語の特徴を起点に。</p></article>
+            <article class="discovery-card"><span class="card-index">03 / IDEAS</span><h2>考察から探す</h2><p>誰かの解釈から、次の作品へ。</p><button class="text-action" type="button" data-route-button="theories">考察棚へ →</button></article>
+          </div>
+        </section>
+
+        <section class="page" id="page-theories" data-page="theories">
+          <div class="page-heading"><div><p class="eyebrow">THEORY SHELF</p><h1>考察棚</h1><p class="page-description">気づきや仮説を残し、根拠と一緒に育てていく。</p></div><span class="quiet-label">自分のペースで保存</span></div>
+          <div class="theory-intro"><div><span class="panel-kicker">IDEAS THAT GROW</span><h2>見終わったあとも、考え続けられる。</h2><p>投稿を保存するだけでなく、根拠・別の解釈・更新履歴をひとつにまとめる場所です。</p></div><div class="theory-mark" aria-hidden="true">◇</div></div>
+          <div class="empty-panel roomy"><span class="empty-symbol">◇</span><h3>考察棚はまだ空です</h3><p>気になる投稿や自分の仮説を保存できるように準備しています。</p></div>
+        </section>
+
+        <section class="page" id="page-profile" data-page="profile">
+          <div class="page-heading"><div><p class="eyebrow">MY SPACE</p><h1>マイページ</h1><p class="page-description">視聴状況、投稿、保存した考察をまとめる場所。</p></div></div>
+          <div class="profile-card"><div class="profile-avatar">A</div><div><h2>ゲスト</h2><p>ログイン機能は準備中です。</p></div><span class="guest-tag">GUEST</span></div>
+          <div class="profile-sections"><div><span>視聴中</span><strong>—</strong></div><div><span>投稿</span><strong>—</strong></div><div><span>保存した考察</span><strong>—</strong></div></div>
+          <div class="empty-strip">アカウント機能の公開前に、プライバシー設定と安全機能を整備します。</div>
+        </section>
+      </main>
+
+      <footer class="main-footer"><span class="footer-brand">Animesia</span><span>日本語版 · 開発中</span></footer>
+    </div>
+  </div>
+
+  <nav class="mobile-nav" aria-label="モバイルメニュー">
+    <button class="mobile-nav-item is-active" type="button" data-route-button="home"><span>⌂</span><small>つづき</small></button>
+    <button class="mobile-nav-item" type="button" data-route-button="works"><span>▤</span><small>作品</small></button>
+    <button class="mobile-nav-item" type="button" data-route-button="discover"><span>⌕</span><small>発見</small></button>
+    <button class="mobile-nav-item" type="button" data-route-button="theories"><span>◇</span><small>考察棚</small></button>
+    <button class="mobile-nav-item" type="button" data-route-button="profile"><span>○</span><small>マイページ</small></button>
+  </nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
