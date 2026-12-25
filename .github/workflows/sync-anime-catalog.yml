@@ -1,0 +1,33 @@
+name: Sync anime catalog
+on:
+  workflow_dispatch:
+    inputs:
+      max_records:
+        description: "Maximum new records to import (up to 10000)"
+        required: false
+        default: "10000"
+  schedule:
+    - cron: "0 4 * * 1"
+permissions:
+  contents: read
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Import licensed anime metadata
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          MAX_RECORDS: ${{ inputs.max_records || '10000' }}
+        run: node scripts/sync-anime-catalog.mjs
+      - name: Save import summary
+        uses: actions/upload-artifact@v4
+        with:
+          name: animesia-catalog-sync-summary
+          path: catalog-sync-summary.json
+          retention-days: 30
