@@ -42,7 +42,7 @@ function renderRoute(route) {
     current === "works" ? "作品の部屋" :
     current === "discover" ? "発見" :
     current === "theories" ? "考察棚" : "マイページ") + " | Animesia";
-  window.scrollTo({ top: 0, behavior: "instant" });
+  window.scrollTo(0, 0);
 }
 
 document.addEventListener("click", (event) => {
