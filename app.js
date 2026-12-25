@@ -383,11 +383,19 @@ async function ensureProfile(user) {
   const {data:existing,error:readError}=await supabase.from("community_profiles")
     .select("id,username,display_name").eq("id",user.id).maybeSingle();
   if(readError)throw readError;
-  if(existing)return existing;
   const metadata=user.user_metadata || {};
   let username=String(metadata.username || "").toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,24);
   if(username.length<3)username="user_"+user.id.replace(/-/g,"").slice(0,12);
   const displayName=String(metadata.display_name || username).slice(0,30);
+  if(existing){
+    if(existing.username!==username || existing.display_name!==displayName){
+      const {data:updated,error:updateError}=await supabase.from("community_profiles")
+        .update({username,display_name:displayName}).eq("id",user.id)
+        .select("id,username,display_name").maybeSingle();
+      if(!updateError && updated)return updated;
+    }
+    return existing;
+  }
   const {data,error}=await supabase.from("community_profiles")
     .insert({id:user.id,username,display_name:displayName,bio:""}).select("id,username,display_name").single();
   if(error)throw error;
