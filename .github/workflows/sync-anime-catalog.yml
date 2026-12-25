@@ -18,18 +18,24 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      SUPABASE_URL: https://njertlohdpqdskhiftkw.supabase.co
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      MAX_RECORDS: ${{ inputs.max_records || '10000' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
       - name: Import licensed anime metadata
-        env:
-          SUPABASE_URL: https://njertlohdpqdskhiftkw.supabase.co
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          MAX_RECORDS: ${{ inputs.max_records || '10000' }}
+        if: ${{ env.SUPABASE_SECRET_KEY != '' || env.SUPABASE_SERVICE_ROLE_KEY != '' }}
         run: node scripts/sync-anime-catalog.mjs
+      - name: Explain missing credentials
+        if: ${{ env.SUPABASE_SECRET_KEY == '' && env.SUPABASE_SERVICE_ROLE_KEY == '' }}
+        run: echo "::notice::Set SUPABASE_SECRET_KEY (recommended) or SUPABASE_SERVICE_ROLE_KEY in repository Actions secrets to enable catalog import."
       - name: Save import summary
+        if: ${{ env.SUPABASE_SECRET_KEY != '' || env.SUPABASE_SERVICE_ROLE_KEY != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: animesia-catalog-sync-summary
