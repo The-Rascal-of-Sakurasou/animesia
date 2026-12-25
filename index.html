@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f4">
+  <meta name="description" content="好きなアニメから、まだ知らない作品へ。作品データの共通点と違いをたどるアニメ発見サービス。">
+  <title>Animesia — 好きから、まだ知らない作品へ</title>
+  <link rel="preconnect" href="https://njertlohdpqdskhiftkw.supabase.co">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="./" aria-label="Animesia ホーム">Animesia<span>．</span></a>
+    <span class="header-note">ANIME DISCOVERY</span>
+    <a class="header-link" href="#about">このサービスについて</a>
+  </header>
+  <main>
+    <section class="hero">
+      <p class="eyebrow">FIND YOUR NEXT STORY</p>
+      <h1>好きな作品から、<br><em>まだ知らない作品</em>へ。</h1>
+      <p class="hero-copy">好きなアニメを起点に、作品データに記録された共通点と違いをたどります。<br class="desktop-only">ランキングではなく、自分だけの発見ルートをつくる場所です。</p>
+      <div class="hero-rule"><span></span><small>01 — START WITH WHAT YOU LOVE</small></div>
+    </section>
+
+    <section class="workspace" aria-labelledby="start-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">YOUR STARTING POINT</p><h2 id="start-title">起点になる作品を選ぶ</h2></div>
+        <p class="section-aside">最大3作品</p>
+      </div>
+      <label class="search-label" for="work-search">作品名で検索</label>
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="work-search" type="search" autocomplete="off" placeholder="作品名を入力…" aria-describedby="search-help">
+        <button id="clear-search" class="clear-search" type="button" aria-label="検索を消去">×</button>
+      </div>
+      <p id="search-help" class="hint">日本語タイトル・英語タイトルで検索できます。</p>
+      <div id="search-results" class="search-results" aria-live="polite"><p class="muted">作品データを読み込んでいます。</p></div>
+      <div class="selected-area">
+        <div class="selected-head"><span>選択した作品</span><span id="selected-count">0 / 3</span></div>
+        <div id="selected-works" class="selected-works"><p class="empty-inline">検索結果から作品を追加してください。</p></div>
+      </div>
+      <div class="explore-controls">
+        <div class="mode-control">
+          <span class="control-label">発見の方向</span>
+          <div class="mode-switch" role="group" aria-label="発見の方向">
+            <button class="mode-button active" type="button" data-mode="near">共通点をたどる</button>
+            <button class="mode-button" type="button" data-mode="wide">違いを広げる</button>
+          </div>
+        </div>
+        <button id="discover-button" class="discover-button" type="button" disabled>この組み合わせから探す <span>↗</span></button>
+      </div>
+      <p class="method-note">作品の優劣や面白さを判定するものではありません。登録済みのジャンル・テーマ・制作情報などを比較します。</p>
+    </section>
+
+    <section id="discovery-section" class="discovery-section" aria-labelledby="discovery-title" hidden>
+      <div class="discovery-top">
+        <div><p class="eyebrow">YOUR DISCOVERY ROUTE</p><h2 id="discovery-title">次に出会う作品</h2></div>
+        <button id="reset-button" class="text-button" type="button">条件を変える ↗</button>
+      </div>
+      <p id="discovery-description" class="discovery-description"></p>
+      <div id="discovery-results" class="discovery-grid" aria-live="polite"></div>
+      <p class="data-disclaimer">表示内容は現在の作品データに基づく比較です。データが未登録の項目は比較に使っていません。</p>
+    </section>
+
+    <section id="about" class="about-section">
+      <p class="eyebrow">A DIFFERENT WAY TO DISCOVER</p>
+      <h2>「似ている」だけで、<br>終わらせない。</h2>
+      <div class="about-grid">
+        <article><span>01</span><h3>好きな作品が出発点</h3><p>人気順ではなく、自分が選んだ作品から探索を始めます。</p></article>
+        <article><span>02</span><h3>共通点と違いを見える化</h3><p>何が一致し、どの登録情報が異なるのかを作品データに沿って示します。</p></article>
+        <article><span>03</span><h3>理由のない推薦をしない</h3><p>確認できるデータだけを比較し、情報がない項目は推測で補いません。</p></article>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><a class="wordmark" href="./">Animesia<span>．</span></a><span>作品との、新しい出会い方。</span><small>© 2026 Animesia</small></footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
