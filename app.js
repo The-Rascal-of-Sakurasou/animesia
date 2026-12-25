@@ -574,6 +574,7 @@ async function searchAniListWorks(term) {
               open.type="button";
               open.addEventListener("click",()=>openWork(imported));
               add.replaceWith(open);
+              actions.querySelector(".anilist-not-in-catalog")?.remove();
             }else{
               add.disabled=false;
               add.textContent="再試行";
