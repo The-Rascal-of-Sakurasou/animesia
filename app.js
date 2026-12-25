@@ -58,7 +58,7 @@ function filteredCatalog(){
  else rows.sort((a,b)=>text(a.title_ja).localeCompare(text(b.title_ja),"ja"));
  return rows;
 }
-function placeholder(){const el=document.createElement("div");el.className="poster-placeholder";el.textContent="A";return el}
+function placeholder(){const el=document.createElement("div");el.className="poster-placeholder";el.textContent="画像未確認";return el}
 function posterFor(work){
  const raw=text(work?.image_url).trim();
  if(!raw||work?.image_rights_status!=="approved")return placeholder();
