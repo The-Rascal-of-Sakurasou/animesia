@@ -120,7 +120,9 @@ $("#clear-search").addEventListener("click",()=>{$("#search-input").value="";vis
 $("#reset-filters").addEventListener("click",()=>{$("#search-input").value="";$("#genre-filter").value="";$("#format-filter").value="";$("#year-filter").value="";$("#sort-filter").value="title";visibleCount=PAGE_SIZE;renderCatalog()});
 $("#load-more").addEventListener("click",()=>{visibleCount+=PAGE_SIZE;renderCatalog()});
 document.querySelectorAll(".library-tab").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.status)));
-$("#export-list").addEventListener("click",exportLibrary);\n$("#import-list").addEventListener("click",()=>$("#import-file").click());\n$("#import-file").addEventListener("change",event=>{importLibrary(event.target.files?.[0]);event.target.value="";});
+$("#export-list").addEventListener("click",exportLibrary);
+$("#import-list").addEventListener("click",()=>$("#import-file").click());
+$("#import-file").addEventListener("change",event=>{importLibrary(event.target.files?.[0]);event.target.value="";});
 async function init(){
  library=readJSON(LIST_KEY,{});
  for(const [id,entry] of Object.entries(library)){if(!entry||!STATUSES[entry.status])delete library[id]}
