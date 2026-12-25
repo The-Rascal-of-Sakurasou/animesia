@@ -484,7 +484,11 @@ async function importAniListWork(mediaId, button) {
   }
   try{
     const {data,error}=await supabase.functions.invoke("import-anilist-work",{body:{mediaId}});
-    if(error)throw error;
+    if(error){
+      let detail=null;
+      try{detail=await error.context?.json();}catch{}
+      throw new Error(detail?.error || error.message || "作品を追加できませんでした。");
+    }
     if(data?.error)throw new Error(data.error);
     if(!data?.work?.id)throw new Error("追加された作品を確認できませんでした。");
     showToast(data.alreadyExists ? "この作品は既に登録されています。" : "作品をAnimesiaに追加しました。");
