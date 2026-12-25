@@ -94,6 +94,21 @@ function renderLibrary(){
 }
 function renderAll(){renderStats();renderCatalog();renderLibrary()}
 function setTab(status){activeTab=status;document.querySelectorAll(".library-tab").forEach(b=>b.classList.toggle("active",b.dataset.status===status));renderLibrary()}
+async function importLibrary(file){
+ if(!file)return;
+ try{
+  const payload=JSON.parse(await file.text());
+  if(payload?.format!=="Animesia Library"||payload?.version!==1||!Array.isArray(payload.items))throw new Error("Animesiaのバックアップ形式ではありません。");
+  let added=0,updated=0;
+  for(const item of payload.items){
+   const id=String(item?.id??"");
+   if(!/^\\d+$/.test(id)||!STATUSES[item?.status])continue;
+   if(library[id])updated++;else added++;
+   library[id]={status:item.status,note:"",updatedAt:Number(item.updatedAt)||Date.now()};
+  }
+  saveLibrary();renderAll();showToast(added+updated+"件を読み込みました。");
+ }catch(error){showToast(error?.message||"ファイルを読み込めませんでした。")}
+}
 function exportLibrary(){
  const payload={format:"Animesia Library",version:1,exportedAt:new Date().toISOString(),items:Object.entries(library).map(([id,entry])=>({id,status:entry.status,updatedAt:entry.updatedAt}))};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
@@ -105,7 +120,7 @@ $("#clear-search").addEventListener("click",()=>{$("#search-input").value="";vis
 $("#reset-filters").addEventListener("click",()=>{$("#search-input").value="";$("#genre-filter").value="";$("#format-filter").value="";$("#year-filter").value="";$("#sort-filter").value="title";visibleCount=PAGE_SIZE;renderCatalog()});
 $("#load-more").addEventListener("click",()=>{visibleCount+=PAGE_SIZE;renderCatalog()});
 document.querySelectorAll(".library-tab").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.status)));
-$("#export-list").addEventListener("click",exportLibrary);
+$("#export-list").addEventListener("click",exportLibrary);\n$("#import-list").addEventListener("click",()=>$("#import-file").click());\n$("#import-file").addEventListener("change",event=>{importLibrary(event.target.files?.[0]);event.target.value="";});
 async function init(){
  library=readJSON(LIST_KEY,{});
  for(const [id,entry] of Object.entries(library)){if(!entry||!STATUSES[entry.status])delete library[id]}
