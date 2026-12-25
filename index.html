@@ -17,16 +17,16 @@
 <span class="brand-monogram" aria-hidden="true">a</span>
 <span class="brand-name">Animesia</span>
 </a>
-<nav class="main-nav"><a href="#catalog">作品を探す</a><a href="#library">マイライブラリ</a></nav>
-<a class="header-cta" href="#catalog">作品を探す <span>↗</span></a>
+<nav class="main-nav"><a href="#community">交流</a><a href="#catalog">作品を探す</a><a href="#library">ライブラリ</a></nav>
+<button id="auth-open" class="header-cta" type="button">ログイン</button>
 </header>
 <main>
 <section class="hero">
 <div class="hero-copy">
 <p class="eyebrow"><span class="eyebrow-dot"></span> ANIME, AT YOUR OWN PACE</p>
 <h1>好きなアニメを、<br><em>心地よく整理する。</em></h1>
-<p class="hero-description">見たい作品を見つけて、視聴の記録をひとつに。<br>あなたのアニメ時間を、シンプルに整えます。</p>
-<div class="hero-actions"><a class="primary-link" href="#catalog">作品を探す <span>↗</span></a><a class="secondary-link" href="#library">ライブラリを見る</a></div>
+<p class="hero-description">好きな作品を見つけ、感想を語り、ファンとつながる。<br>アニメをもっと楽しむためのコミュニティ。</p>
+<div class="hero-actions"><a class="primary-link" href="#catalog">作品を探す <span>↗</span></a><a class="secondary-link" href="#community">ファンの投稿を見る</a></div>
 </div>
 <div class="hero-art" aria-hidden="true">
 <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
@@ -34,6 +34,19 @@
 <div class="art-card art-card-front"><span>NOW WATCHING</span><strong>物語の<br>つづきを。</strong><small>KEEP YOUR PLACE</small></div>
 <div class="art-spark">✳</div>
 </div>
+</section>
+
+
+<section id="community" class="community-section">
+ <div class="section-top"><div><p class="eyebrow">01 / COMMUNITY</p><h2>ファンのタイムライン</h2><p class="section-lead">感想、考察、おすすめ。アニメの話題を共有しましょう。</p></div><span id="community-status" class="catalog-total">最新の投稿</span></div>
+ <div id="post-composer" class="post-composer" hidden>
+  <label for="post-body">いま話したいアニメのこと</label>
+  <textarea id="post-body" maxlength="2000" rows="3" placeholder="作品の感想やおすすめ、気になったことなど"></textarea>
+  <div class="composer-bottom"><span id="post-length">0 / 2000</span><button id="post-submit" class="primary-link" type="button">投稿する</button></div>
+ </div>
+ <p id="community-login-hint" class="community-login-hint">投稿・コメント・フォローにはログインが必要です。閲覧は誰でもできます。</p>
+ <div id="community-feed" class="community-feed"><p class="empty-state">投稿を読み込んでいます。</p></div>
+ <button id="feed-more" class="load-more" type="button" hidden>さらに読み込む</button>
 </section>
 
 <section class="dashboard" aria-label="ライブラリの概要">
@@ -86,7 +99,34 @@
 </section>
 <section class="brand-note"><span class="brand-note-mark">A.</span><div><p class="eyebrow">ANIMESIA</p><h2>あなたのアニメ時間に、<br>ちょうどいい居場所を。</h2></div></section>
 </main>
-<footer class="site-footer"><a class="brand" href="./"><span class="brand-monogram small" aria-hidden="true">a</span><span class="brand-name">Animesia</span></a><span>アニメを、自分のペースで。</span><a href="./data-sources.html" style="font-size:9px;color:#92978f;text-decoration:none">データ出典</a><small>© 2026 Animesia</small></footer>
+<footer class="site-footer"><a class="brand" href="./"><span class="brand-monogram small" aria-hidden="true">a</span><span class="brand-name">Animesia</span></a><span>アニメを、自分のペースで。</span><a href="./data-sources.html" style="font-size:9px;color:#92978f;text-decoration:none">データ出典</a></footer>
+
+<dialog id="auth-dialog" class="site-dialog">
+ <form id="auth-form" class="dialog-card">
+  <button class="dialog-close" type="button" data-close-dialog="auth-dialog" aria-label="閉じる">×</button>
+  <p class="eyebrow">JOIN ANIMESIA</p><h2>ログイン / 新規登録</h2>
+  <p class="dialog-description">メールアドレスにログイン用リンクを送信します。パスワードは不要です。</p>
+  <label>表示名<input id="auth-display-name" type="text" maxlength="30" placeholder="アニメファン"></label>
+  <label>メールアドレス<input id="auth-email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+  <button id="auth-submit" class="dialog-submit" type="submit">ログインリンクを送信</button>
+  <p id="auth-message" class="dialog-message" role="status"></p>
+  <small>メール内のリンクを開くとログインできます。</small>
+ </form>
+</dialog>
+<dialog id="profile-dialog" class="site-dialog">
+ <form id="profile-form" class="dialog-card">
+  <button class="dialog-close" type="button" data-close-dialog="profile-dialog" aria-label="閉じる">×</button>
+  <p class="eyebrow">YOUR PROFILE</p><h2>プロフィール</h2>
+  <label>ユーザー名<input id="profile-username" type="text" minlength="3" maxlength="24" pattern="[a-z0-9_]{3,24}" required></label>
+  <small class="field-help">半角英小文字・数字・_（3〜24文字）</small>
+  <label>表示名<input id="profile-display-name" type="text" maxlength="30" required></label>
+  <label>自己紹介<textarea id="profile-bio" maxlength="300" rows="3"></textarea></label>
+  <button class="dialog-submit" type="submit">プロフィールを保存</button>
+  <button id="sign-out" class="dialog-secondary" type="button">ログアウト</button>
+  <p id="profile-message" class="dialog-message" role="status"></p>
+ </form>
+</dialog>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
