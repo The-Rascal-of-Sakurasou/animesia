@@ -29,7 +29,7 @@ if (!String(dataset.license?.name || "").includes("Database Contents License (Db
   throw new Error("Expected DbCL terms were not present. Import stopped.");
 }
 
-const adultPattern = /hentai|pornograph|erotic|adult|18\\+|nsfw|explicit sex/i;
+const adultPattern = /hentai|pornograph|erotic|adult|18[+]|nsfw|explicit sex/i;
 const japanesePattern = /[ぁ-んァ-ヶ一-龠々ー]/;
 const genreMap = new Map([
   ["action","アクション"],["adventure","アドベンチャー"],["comedy","コメディ"],["drama","ドラマ"],
