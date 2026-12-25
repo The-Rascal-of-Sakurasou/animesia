@@ -43,8 +43,10 @@ const normalize = (value) => String(value || "").normalize("NFKC").toLowerCase()
 const safeUrl = (value) => { try { const u = new URL(value); return ["http:","https:"].includes(u.protocol) ? u.href : null; } catch { return null; } };
 function sourceKey(url) {
   const u = new URL(url);
-  const host = u.hostname.toLowerCase().replace(/^www\./, "");
-  const path = u.pathname.replace(/\/$/, "").toLowerCase();
+  const host = u.hostname.toLowerCase().replace(/^www[.]/, "");
+  const parts = u.pathname.split("/").filter(Boolean).map(x => x.toLowerCase());
+  let path = u.pathname.replace(/\/+$/, "").toLowerCase();
+  if (["myanimelist.net","kitsu.app","anidb.net","anisearch.com"].includes(host) && parts.length >= 2) path = `/${parts[0]}/${parts[1]}`;
   return `${host}:${path}`;
 }
 function getPrimarySource(sources) {
@@ -134,7 +136,7 @@ const summary = {
   datasetRelease: release.tag_name,
   datasetLastUpdated: dataset.lastUpdate,
   datasetRows: dataset.data.length,
-  excludedRowsWithAniListOnlyOrAdultTags: dataset.data.length - records.length,
+  excludedRowsWithAniListSourcesAdultTagsOrNoProviderSources: dataset.data.length - records.length,
   eligibleRowsWithoutAniListSource: records.length,
   insertedOrUpdated: upserted,
   maxRecords,
