@@ -22,6 +22,7 @@ let toastTimer = null;
 let workSearchTimer = null;
 let discoverySearchTimer = null;
 let anilistSearchController = null;
+let anilistSearchTimer = null;
 
 function normalizeRoute(value) {
   const route = String(value || "").replace(/^#\/?/, "").split(/[/?]/)[0];
@@ -444,7 +445,8 @@ async function loadWorks(query = "") {
     .eq("is_active",true).order("title_ja",{ascending:true}).limit(60);
   if (search) request = request.ilike("title_ja","%" + search + "%");
   const {data,error}=await request;
-  if (search.length >= 2) searchAniListWorks(search);
+  window.clearTimeout(anilistSearchTimer);
+  if (search.length >= 2) anilistSearchTimer=window.setTimeout(()=>searchAniListWorks(search),500);
   else clearAniListResults();
   if (error) { replace(target,[el("div","empty-strip","作品データを読み込めませんでした。")]); return; }
   if (!data?.length) { replace(target,[el("div","empty-strip",search ? "Animesia内には該当作品がありません。AniList検索も確認してください。" : "作品データがありません。")]); return; }
@@ -467,6 +469,7 @@ async function loadWorks(query = "") {
   replace(target,cards);
 }
 function clearAniListResults() {
+  window.clearTimeout(anilistSearchTimer);
   if (anilistSearchController) anilistSearchController.abort();
   anilistSearchController = null;
   const target=document.querySelector("#anilist-results");
