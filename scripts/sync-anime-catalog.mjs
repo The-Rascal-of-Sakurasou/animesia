@@ -107,9 +107,21 @@ function mapRecord(item, updatedAt) {
 }
 const records = dataset.data.map(item => mapRecord(item, dataset.lastUpdate)).filter(Boolean);
 records.sort((a,b) => normalize(a.title_ja).localeCompare(normalize(b.title_ja)) || (a.release_year || 0) - (b.release_year || 0));
-const existingResponse = await fetch(`${supabaseUrl}/rest/v1/anime_works?select=title_ja,title_en,synonyms,release_year,format&limit=1000`, { headers: apiHeaders });
-if (!existingResponse.ok) throw new Error(`Existing catalog lookup failed: HTTP ${existingResponse.status}`);
-const existing = await existingResponse.json();
+const existing = [];
+let existingOffset = 0;
+const existingPageSize = 1000;
+while (true) {
+  const existingResponse = await fetch(
+    `${supabaseUrl}/rest/v1/anime_works?select=title_ja,title_en,synonyms,release_year,format&order=id.asc`,
+    { headers: { ...apiHeaders, "Range-Unit": "items", Range: `${existingOffset}-${existingOffset + existingPageSize - 1}` } },
+  );
+  if (!existingResponse.ok) throw new Error(`Existing catalog lookup failed: HTTP ${existingResponse.status}`);
+  const page = await existingResponse.json();
+  if (!Array.isArray(page)) throw new Error("Existing catalog response was not an array.");
+  existing.push(...page);
+  existingOffset += page.length;
+  if (page.length < existingPageSize) break;
+}
 const existingKeys = new Set(existing.flatMap(row => [row.title_ja,row.title_en,...(row.synonyms || [])].filter(Boolean).map(title => [normalize(title),row.release_year || "",row.format || ""].join("|"))));
 const chosen = [];
 const seen = new Set();
@@ -140,6 +152,7 @@ const summary = {
   eligibleRowsWithoutAniListSource: records.length,
   insertedOrUpdated: upserted,
   maxRecords,
+  imageCandidatesStored: chosen.filter(row => row.image_candidate_url).length,
   imageUrlsApproved: 0,
   note: "Picture URLs are stored as unverified candidates only. They are not rendered until image rights are confirmed.",
 };
