@@ -15,14 +15,23 @@ function unique(values){return [...new Set(values.filter(Boolean))].sort((a,b)=>
 function normalize(value){return text(value).toLocaleLowerCase("ja").trim()}
 function escapeHTML(value){return text(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function loadCatalog(){
- const fields="id,title_ja,title_en,image_url,genre,genres,themes,attributes,demographics,release_year,format,studios,official_url,metadata_source";
- const url=SUPABASE_URL+"/rest/v1/anime_works?select="+encodeURIComponent(fields)+"&is_active=eq.true&order=title_ja.asc&limit=500";
+ const fields="id,title_ja,title_en,title_original,synonyms,image_url,image_rights_status,genre,genres,themes,attributes,demographics,source_tags,release_year,format,studios,official_url,metadata_source,source_urls,episode_count,distribution_status,season";
+ const url=SUPABASE_URL+"/rest/v1/anime_works?select="+encodeURIComponent(fields)+"&is_active=eq.true&order=title_ja.asc";
  try{
-  const response=await fetch(url,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,Accept:"application/json"},cache:"no-store"});
-  const body=await response.json().catch(()=>null);if(!response.ok)throw new Error(body?.message||("HTTP "+response.status));
-  if(!Array.isArray(body)||!body.length)throw new Error("有効な作品データがありません。");
-  catalog=body.filter(x=>x&&x.id!=null&&x.title_ja);
-  try{localStorage.setItem(CACHE_KEY,JSON.stringify(catalog))}catch{}
+  const all=[];let offset=0;const pageSize=1000;let total=null;
+  while(total===null||offset<total){
+   const response=await fetch(url,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,Accept:"application/json","Range-Unit":"items","Range":offset+"-"+(offset+pageSize-1),"Prefer":"count=exact"},cache:"no-store"});
+   const body=await response.json().catch(()=>null);if(!response.ok)throw new Error(body?.message||("HTTP "+response.status));
+   if(!Array.isArray(body))throw new Error("作品データの形式が正しくありません。");
+   const range=response.headers.get("content-range");const match=range&&range.match(/\/(\d+)$/);if(match)total=Number(match[1]);
+   all.push(...body);offset+=body.length;
+   if(body.length<pageSize)break;
+  }
+  if(!all.length)throw new Error("有効な作品データがありません。");
+  catalog=all.filter(x=>x&&x.id!=null&&x.title_ja);
+  const serialized=JSON.stringify(catalog);
+  if(serialized.length<3500000){try{localStorage.setItem(CACHE_KEY,serialized)}catch{}}
+  else{try{localStorage.removeItem(CACHE_KEY)}catch{}}
  }catch(error){const cached=readJSON(CACHE_KEY,[]);if(Array.isArray(cached)&&cached.length){catalog=cached;showToast("最新データを取得できないため保存済みデータを表示しています。")}else throw error}
 }
 function setupFilters(){
@@ -36,7 +45,7 @@ function fillSelect(select,values){for(const value of values){const option=docum
 function filteredCatalog(){
  const q=normalize($("#search-input").value),genre=$("#genre-filter").value,format=$("#format-filter").value,year=$("#year-filter").value,sort=$("#sort-filter").value;
  let rows=catalog.filter(w=>{
-  const title=normalize(w.title_ja+" "+(w.title_en||""));
+  const title=normalize(w.title_ja+" "+(w.title_en||"")+" "+(w.title_original||"")+" "+list(w.synonyms).join(" "));
   const genres=[...list(w.genres),...list(w.genre)];
   return (!q||title.includes(q))&&(!genre||genres.includes(genre))&&(!format||text(w.format)===format)&&(!year||String(w.release_year)===year);
  });
@@ -48,7 +57,7 @@ function filteredCatalog(){
 function placeholder(){const el=document.createElement("div");el.className="poster-placeholder";el.textContent="A";return el}
 function posterFor(work){
  const raw=text(work?.image_url).trim();
- if(!raw)return placeholder();
+ if(!raw||work?.image_rights_status!=="approved")return placeholder();
  try{const url=new URL(raw);if(url.protocol!=="https:"&&url.protocol!=="http:")return placeholder();
   const img=document.createElement("img");img.className="poster-image";img.src=url.href;img.alt=(work?.title_ja||"作品")+"のキービジュアル";img.loading="lazy";img.decoding="async";
   img.addEventListener("error",()=>img.replaceWith(placeholder()),{once:true});return img;
