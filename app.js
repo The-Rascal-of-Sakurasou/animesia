@@ -292,13 +292,13 @@ async function deleteOwnPost(postId) {
   if(!session?.user||!window.confirm("この投稿を削除しますか？"))return;
   const {data:post}=await supabase.from("community_posts").select("image_path")
     .eq("id",postId).eq("user_id",session.user.id).maybeSingle();
+  const {error}=await supabase.from("community_posts").update({deleted_at:new Date().toISOString()})
+    .eq("id",postId).eq("user_id",session.user.id);
+  if(error){showToast("投稿を削除できませんでした。");console.error(error);return;}
   if(post?.image_path){
     const {error:storageError}=await supabase.storage.from("post-images").remove([post.image_path]);
     if(storageError) console.warn("Post image cleanup:",storageError.message);
   }
-  const {error}=await supabase.from("community_posts").update({deleted_at:new Date().toISOString()})
-    .eq("id",postId).eq("user_id",session.user.id);
-  if(error){showToast("投稿を削除できませんでした。");console.error(error);return;}
   showToast("投稿を削除しました。");
   loadHomeFeed();loadTheoryFeed();
   if(selectedWork)loadWorkPosts(selectedWork.id);
