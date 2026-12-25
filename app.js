@@ -475,6 +475,26 @@ function clearAniListResults() {
   const target=document.querySelector("#anilist-results");
   if(target)replace(target,[]);
 }
+
+async function importAniListWork(mediaId, button) {
+  if(!session?.user){
+    navigate("profile");
+    showToast("作品の追加にはログインが必要です。");
+    return null;
+  }
+  try{
+    const {data,error}=await supabase.functions.invoke("import-anilist-work",{body:{mediaId}});
+    if(error)throw error;
+    if(data?.error)throw new Error(data.error);
+    if(!data?.work?.id)throw new Error("追加された作品を確認できませんでした。");
+    showToast(data.alreadyExists ? "この作品は既に登録されています。" : "作品をAnimesiaに追加しました。");
+    return data.work;
+  }catch(error){
+    console.error("AniList import:",error);
+    showToast(error?.message || "作品を追加できませんでした。");
+    return null;
+  }
+}
 async function searchAniListWorks(term) {
   const target=document.querySelector("#anilist-results");
   if(!target)return;
@@ -542,8 +562,26 @@ async function searchAniListWorks(term) {
           const open=el("button","button button-primary","作品の部屋を開く");
           open.type="button";open.addEventListener("click",()=>openWork(local));actions.append(open);
         }else{
-          const pending=el("span","anilist-not-in-catalog","Animesiaの作品一覧には未登録");
-          actions.append(pending);
+          const add=el("button",session?.user ? "button button-primary" : "button button-secondary",session?.user ? "Animesiaに追加" : "ログインして追加");
+          add.type="button";
+          add.addEventListener("click",async()=>{
+            if(!session?.user){navigate("profile");showToast("作品の追加にはログインが必要です。");return;}
+            add.disabled=true;
+            add.textContent="追加しています…";
+            const imported=await importAniListWork(item.id,add);
+            if(imported){
+              add.textContent="作品の部屋を開く";
+              add.disabled=false;
+              add.className="button button-primary";
+              add.onclick=null;
+              add.addEventListener("click",()=>openWork(imported),{once:true});
+            }else{
+              add.disabled=false;
+              add.textContent="再試行";
+            }
+          });
+          actions.append(add);
+          actions.append(el("span","anilist-not-in-catalog","未登録作品"));
         }
         if(item.siteUrl){
           const external=el("a","anilist-external-link","AniListで詳細を見る");
