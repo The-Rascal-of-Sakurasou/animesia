@@ -473,7 +473,8 @@ async function openWork(work) {
   const search=document.querySelector(".search-panel");
   if (search) search.hidden=true;
   room.replaceChildren(el("div","empty-strip","作品情報を読み込んでいます。"));
-  await Promise.all([loadWorkProgress(work.id),loadWorkPosts(work.id)]);
+  await loadWorkProgress(work.id);
+  await loadWorkPosts(work.id);
 }
 function closeWorkRoom() {
   selectedWork=null;
