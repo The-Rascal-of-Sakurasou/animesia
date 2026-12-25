@@ -97,6 +97,7 @@ function unique(values) { return [...new Set(values.filter(Boolean))]; }
 
 function renderPost(post, workTitle, profile) {
   const card = el("article", "post-card");
+  card.dataset.postId = String(post.id);
   const top = el("div", "post-meta");
   const author = el("span", "post-author", profile?.display_name || profile?.username || "アニメファン");
   const handle = profile?.username ? el("span", "post-handle", "@" + profile.username) : null;
@@ -110,8 +111,132 @@ function renderPost(post, workTitle, profile) {
   if (post.spoiler_episode) labels.append(el("span", "post-spoiler", "第" + post.spoiler_episode + "話までの内容"));
   const title = el("div", "post-work-title", workTitle || "作品未設定");
   const body = el("p", "post-body", post.body);
-  card.append(top, title, labels, body);
+  const actions = el("div", "post-actions");
+  const like = el("button", "post-action", "いいね");
+  like.type = "button";
+  like.addEventListener("click", () => togglePostLike(post.id, like));
+  const commentsButton = el("button", "post-action", "コメント");
+  commentsButton.type = "button";
+  const comments = el("div", "post-comments");
+  comments.hidden = true;
+  commentsButton.addEventListener("click", async () => {
+    comments.hidden = !comments.hidden;
+    if (!comments.hidden && !comments.dataset.loaded) {
+      comments.dataset.loaded = "true";
+      await loadPostComments(post.id, comments);
+    }
+  });
+  actions.append(like, commentsButton);
+  if (session?.user && session.user.id !== post.user_id) {
+    const report = el("button", "post-action", "通報");
+    report.type = "button";
+    report.addEventListener("click", () => showPostReportForm(post, comments));
+    const block = el("button", "post-action post-action-muted", "ブロック");
+    block.type = "button";
+    block.addEventListener("click", () => blockUser(post.user_id));
+    actions.append(report, block);
+  } else if (session?.user && session.user.id === post.user_id) {
+    const remove = el("button", "post-action post-action-muted", "削除");
+    remove.type = "button";
+    remove.addEventListener("click", () => deleteOwnPost(post.id));
+    actions.append(remove);
+  }
+  card.append(top, title, labels, body, actions, comments);
   return card;
+}
+async function togglePostLike(postId, button) {
+  if (!session?.user) { showToast("いいねにはログインが必要です。"); return; }
+  button.disabled = true;
+  const {data:existing,error:readError}=await supabase.from("community_likes")
+    .select("post_id").eq("post_id",postId).eq("user_id",session.user.id).maybeSingle();
+  if (readError) { button.disabled=false; showToast("リアクションを確認できませんでした。"); return; }
+  let error;
+  if (existing) ({error}=await supabase.from("community_likes").delete().eq("post_id",postId).eq("user_id",session.user.id));
+  else ({error}=await supabase.from("community_likes").insert({post_id:postId,user_id:session.user.id}));
+  if (error) { showToast("リアクションを更新できませんでした。"); console.error(error); }
+  const count=await supabase.from("community_likes").select("post_id",{count:"exact",head:true}).eq("post_id",postId);
+  const nowLiked=!existing&&!error;
+  button.textContent="いいね"+(count.count!==null&&count.count!==undefined?" "+count.count:"");
+  button.classList.toggle("is-selected",nowLiked);
+  button.setAttribute("aria-pressed",String(nowLiked));
+  button.disabled=false;
+}
+async function loadPostComments(postId, container) {
+  container.replaceChildren(el("p","muted-copy","コメントを読み込んでいます。"));
+  const {data,error}=await supabase.from("community_comments")
+    .select("id,user_id,body,created_at").eq("post_id",postId)
+    .is("deleted_at",null).order("created_at",{ascending:true}).limit(100);
+  if(error){container.replaceChildren(el("p","muted-copy","コメントを読み込めませんでした。"));return;}
+  const profiles=await fetchProfiles((data||[]).map(item=>item.user_id));
+  const list=el("div","comment-list");
+  (data||[]).forEach(comment=>{
+    const item=el("article","comment-item");
+    item.append(el("div","comment-author",profiles[comment.user_id]?.display_name||profiles[comment.user_id]?.username||"アニメファン"));
+    item.append(el("p","comment-body",comment.body));
+    item.append(el("time","comment-time",formatDate(comment.created_at)));
+    list.append(item);
+  });
+  if(!data?.length)list.append(el("p","muted-copy","まだコメントはありません。"));
+  container.replaceChildren(list);
+  if(session?.user){
+    const form=el("form","comment-form");
+    const input=document.createElement("textarea");
+    input.rows=2;input.maxLength=1000;input.required=true;input.placeholder="コメントを書く（1,000文字以内）";
+    const submit=el("button","button button-secondary","送信");submit.type="submit";
+    form.append(input,submit);
+    form.addEventListener("submit",async event=>{
+      event.preventDefault();
+      const body=input.value.trim();if(!body)return;
+      submit.disabled=true;
+      const {error:insertError}=await supabase.from("community_comments").insert({post_id:postId,user_id:session.user.id,body});
+      submit.disabled=false;
+      if(insertError){showToast("コメントを投稿できませんでした。");console.error(insertError);return;}
+      await loadPostComments(postId,container);
+      showToast("コメントを投稿しました。");
+    });
+    container.append(form);
+  } else {
+    container.append(el("p","muted-copy","コメントするにはログインしてください。"));
+  }
+}
+function showPostReportForm(post, container) {
+  const form=el("form","report-form");
+  const reason=document.createElement("select");
+  [["spoiler","ネタバレ"],["harassment","嫌がらせ"],["hate","差別・ヘイト"],["spam","スパム"],["personal_information","個人情報"],["copyright","権利侵害"],["other","その他"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;reason.append(option);});
+  const details=document.createElement("textarea");details.rows=2;details.maxLength=1000;details.placeholder="補足（任意）";
+  const submit=el("button","button button-secondary","通報を送信");submit.type="submit";
+  const cancel=el("button","post-action","閉じる");cancel.type="button";cancel.addEventListener("click",()=>form.remove());
+  form.append(reason,details,submit,cancel);
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();submit.disabled=true;
+    const {error}=await supabase.from("community_reports").insert({
+      reporter_id:session.user.id,post_id:post.id,reason:reason.value,details:details.value.trim()
+    });
+    submit.disabled=false;
+    if(error){showToast(error.code==="23505"?"この投稿はすでに通報済みです。":"通報を送信できませんでした。");console.error(error);return;}
+    form.replaceChildren(el("p","muted-copy","通報を受け付けました。"));
+    showToast("通報を受け付けました。");
+  });
+  container.replaceChildren(form);
+  container.hidden=false;
+}
+async function blockUser(userId) {
+  if(!session?.user||!userId||userId===session.user.id)return;
+  if(!window.confirm("このアカウントをブロックしますか？相手の投稿とコメントはあなたに表示されなくなります。"))return;
+  const {error}=await supabase.from("community_user_blocks").insert({blocker_id:session.user.id,blocked_user_id:userId});
+  if(error&&error.code!=="23505"){showToast("ブロックできませんでした。");console.error(error);return;}
+  showToast("アカウントをブロックしました。");
+  loadHomeFeed();loadTheoryFeed();
+  if(selectedWork)loadWorkPosts(selectedWork.id);
+}
+async function deleteOwnPost(postId) {
+  if(!session?.user||!window.confirm("この投稿を削除しますか？"))return;
+  const {error}=await supabase.from("community_posts").update({deleted_at:new Date().toISOString()})
+    .eq("id",postId).eq("user_id",session.user.id);
+  if(error){showToast("投稿を削除できませんでした。");console.error(error);return;}
+  showToast("投稿を削除しました。");
+  loadHomeFeed();loadTheoryFeed();
+  if(selectedWork)loadWorkPosts(selectedWork.id);
 }
 async function fetchProfiles(ids) {
   const clean = unique(ids);
