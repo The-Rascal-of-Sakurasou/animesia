@@ -285,7 +285,7 @@ function renderWorkRoom() {
     const spoilerLabel=el("label","spoiler-episode-field","どの話数まで見た人に公開するか");
     const spoilerEpisodeInput=document.createElement("input");spoilerEpisodeInput.type="number";spoilerEpisodeInput.min="1";spoilerEpisodeInput.max=String(selectedWork.episode_count || 999);spoilerEpisodeInput.placeholder="ネタバレの基準話数";spoilerLabel.append(spoilerEpisodeInput);
     spoilerLabel.hidden=true;
-    spoilerCheck.addEventListener("change",()=>{spoilerLabel.hidden=!spoilerCheck.checked;spoilerEpisode.required=spoilerCheck.checked;});
+    spoilerCheck.addEventListener("change",()=>{spoilerLabel.hidden=!spoilerCheck.checked;spoilerEpisodeInput.required=spoilerCheck.checked;});
     const submit=el("button","button button-primary","投稿する");submit.type="submit";
     const hint=el("p","privacy-note","ネタバレ投稿は、設定した話数まで視聴済みの利用者にだけ表示されます。");
     form.append(typeLabel,bodyLabel,anchorLabel,spoilerRow,spoilerLabel,submit,hint);
