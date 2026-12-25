@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Animesia">
+  <rect width="64" height="64" rx="18" fill="#244b45"/>
+  <path d="M14 45.5 27.1 15.8c1.8-4 7.9-4 9.7 0L50 45.5" fill="none" stroke="#f7faf8" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21.5 34.5h21" fill="none" stroke="#a9d0c1" stroke-width="4.4" stroke-linecap="round"/>
+  <circle cx="45.5" cy="18.5" r="4.2" fill="#a9d0c1"/>
+</svg>
