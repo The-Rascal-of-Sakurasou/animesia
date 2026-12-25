@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f7f6f2">
-<meta name="description" content="Animesiaは、アニメ作品を探し、感想や考察を共有し、ファン同士で交流できるコミュニティです。">
-<title>Animesia — アニメを、もっと好きになる場所。</title>
+<meta name="description" content="Animesiaのアニメ作品カタログ、ファン投稿、視聴リスト。">
+<title>Animesia</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%232c302e'/%3E%3Cpath d='M19 45 31 17h3l12 28h-7l-2.5-6H28.5L26 45z' fill='none' stroke='%23f7f5ef' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://njertlohdpqdskhiftkw.supabase.co">
 <link rel="stylesheet" href="./style.css">
@@ -21,24 +21,8 @@
 <button id="auth-open" class="header-cta" type="button">ログイン</button>
 </header>
 <main>
-<section class="hero">
-<div class="hero-copy">
-<p class="eyebrow"><span class="eyebrow-dot"></span> ANIME, AT YOUR OWN PACE</p>
-<h1>好きなアニメを、<br><em>もっと語り合おう。</em></h1>
-<p class="hero-description">好きな作品を見つけ、感想を語り、ファンとつながる。<br>アニメをもっと楽しむためのコミュニティ。</p>
-<div class="hero-actions"><a class="primary-link" href="#catalog">作品を探す <span>↗</span></a><a class="secondary-link" href="#community">ファンの投稿を見る</a></div>
-</div>
-<div class="hero-art" aria-hidden="true">
-<div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
-<div class="art-card art-card-back"><span>YOUR LIST</span><i>03</i></div>
-<div class="art-card art-card-front"><span>NOW WATCHING</span><strong>物語の<br>つづきを。</strong><small>KEEP YOUR PLACE</small></div>
-<div class="art-spark">✳</div>
-</div>
-</section>
-
-
 <section id="community" class="community-section">
- <div class="section-top"><div><p class="eyebrow">01 / COMMUNITY</p><h2>ファンのタイムライン</h2><p class="section-lead">感想、考察、おすすめ。アニメの話題を共有しましょう。</p></div><span id="community-status" class="catalog-total">最新の投稿</span></div>
+ <div class="section-top"><div><p class="eyebrow">COMMUNITY</p><h2>ファンのタイムライン</h2><p class="section-lead">感想、考察、おすすめ。アニメの話題を共有しましょう。</p></div><span id="community-status" class="catalog-total">最新の投稿</span></div>
  <div id="post-composer" class="post-composer" hidden>
   <label for="post-body">いま話したいアニメのこと</label>
   <textarea id="post-body" maxlength="2000" rows="3" placeholder="作品の感想やおすすめ、気になったことなど"></textarea>
@@ -59,7 +43,7 @@
 
 <section id="catalog" class="catalog-section">
 <div class="section-top">
-<div><p class="eyebrow">01 / EXPLORE</p><h2>作品を探す</h2><p class="section-lead">タイトルやジャンルから、次に見る作品を見つけましょう。</p></div>
+<div><p class="eyebrow">CATALOG</p><h2>作品を探す</h2><p class="section-lead">タイトルやジャンルから、次に見る作品を見つけましょう。</p></div>
 <span id="catalog-total" class="catalog-total">作品データを読み込み中</span>
 </div>
 <div class="filter-panel">
@@ -76,7 +60,7 @@
 
 <section id="library" class="library-section">
 <div class="section-top">
-<div><p class="eyebrow">02 / MY COLLECTION</p><h2>マイライブラリ</h2><p class="section-lead">見たい作品も、視聴中の作品も、ここにまとめて管理。</p></div>
+<div><p class="eyebrow">MY LIBRARY</p><h2>マイライブラリ</h2><p class="section-lead">見たい作品も、視聴中の作品も、ここにまとめて管理。</p></div>
 <div class="library-tools"><button id="import-list" class="outline-button" type="button">リストを読み込む ↑</button><input id="import-file" type="file" accept="application/json,.json" hidden><button id="export-list" class="outline-button" type="button">リストを書き出す ↓</button></div>
 </div>
 <div class="library-tabs" role="tablist" aria-label="視聴状況">
@@ -89,17 +73,8 @@
 <div id="library-list" class="library-list" aria-live="polite"><p class="empty-state">まだ作品が登録されていません。作品を探して追加してください。</p></div>
 </section>
 
-<section class="how-section">
-<div class="how-heading"><p class="eyebrow">03 / MADE FOR YOUR ROUTINE</p><h2>好きな作品との時間を、<br>もっとスムーズに。</h2></div>
-<div class="how-grid">
-<article><span class="how-number">01</span><h3>探す</h3><p>タイトル・ジャンル・作品形式・公開年で絞り込めます。</p></article>
-<article><span class="how-number">02</span><h3>整理する</h3><p>「見たい」「視聴中」「視聴済み」「保留」に分けて管理できます。</p></article>
-<article><span class="how-number">03</span><h3>引き継ぐ</h3><p>リストをJSON形式で書き出し、別の端末へ手動で移せます。</p></article>
-</div>
-</section>
-<section class="brand-note"><span class="brand-note-mark">A.</span><div><p class="eyebrow">ANIMESIA</p><h2>あなたのアニメ時間に、<br>ちょうどいい居場所を。</h2></div></section>
 </main>
-<footer class="site-footer"><a class="brand" href="./"><span class="brand-monogram small" aria-hidden="true">a</span><span class="brand-name">Animesia</span></a><span>アニメを、自分のペースで。</span><a href="./data-sources.html" style="font-size:9px;color:#92978f;text-decoration:none">データ出典</a></footer>
+<footer class="site-footer"><a class="brand" href="./"><span class="brand-monogram small" aria-hidden="true">a</span><span class="brand-name">Animesia</span></a><a href="./data-sources.html" style="font-size:9px;color:#92978f;text-decoration:none;margin-left:auto">データ出典・利用条件</a></footer>
 
 <dialog id="auth-dialog" class="site-dialog">
  <form id="auth-form" class="dialog-card">
