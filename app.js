@@ -8,11 +8,11 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
 
 const routeNames = ["home", "works", "discover", "theories", "profile"];
 const pageTitles = {
-  home: "あなたの視聴位置から、話せる場所へ。",
-  works: "作品ごとに、感想と会話をひとつの場所へ。",
-  discover: "感性や解釈から、新しい作品と出会う。",
-  theories: "気づきや仮説を、あとから読み返せる形に。",
-  profile: "あなたの視聴と興味をまとめる場所。"
+  home: "ホーム",
+  works: "作品の部屋",
+  discover: "発見",
+  theories: "考察棚",
+  profile: "マイページ"
 };
 let session = null;
 let currentUser = null;
@@ -355,7 +355,7 @@ function renderWorkRoom() {
   back.type="button"; back.addEventListener("click",closeWorkRoom);
   const title=el("h2","",selectedWork.title_ja);
   const meta=[selectedWork.release_year,selectedWork.format,selectedWork.episode_count ? selectedWork.episode_count+"話" : null].filter(Boolean).join(" ・ ");
-  header.append(back,el("p","eyebrow","WORK ROOM"),title,el("p","work-room-meta",meta));
+  header.append(back,el("p","eyebrow","作品の部屋"),title,el("p","work-room-meta",meta));
   const progress=el("section","work-progress-card");
   progress.append(el("h3","","あなたの視聴位置"));
   if (!session?.user) {
@@ -453,7 +453,7 @@ async function loadMyProgress() {
   if(!data?.length){replace(target,[]);return;}
   const works=await fetchWorks(data.map(item=>item.work_id));
   const wrap=el("div","progress-list-inner");
-  wrap.append(el("p","eyebrow","YOUR LIBRARY"),el("h2","","視聴中の作品"));
+  wrap.append(el("p","eyebrow","視聴中"),el("h2","","視聴中の作品"));
   data.forEach(item=>{
     const work=works[String(item.work_id)];if(!work)return;
     const row=el("button","progress-list-item");row.type="button";
