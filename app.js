@@ -611,6 +611,8 @@ async function openWork(work) {
   room.hidden=false;
   const results=document.querySelector("#works-results");
   if (results) results.hidden=true;
+  const anilistResults=document.querySelector("#anilist-results");
+  if (anilistResults) anilistResults.hidden=true;
   const search=document.querySelector(".search-panel");
   if (search) search.hidden=true;
   room.replaceChildren(el("div","empty-strip","作品情報を読み込んでいます。"));
@@ -623,6 +625,8 @@ function closeWorkRoom() {
   if (room) {room.hidden=true;room.replaceChildren();}
   const results=document.querySelector("#works-results");
   if (results) results.hidden=false;
+  const anilistResults=document.querySelector("#anilist-results");
+  if (anilistResults) anilistResults.hidden=false;
   const search=document.querySelector(".search-panel");
   if (search) search.hidden=false;
 }
