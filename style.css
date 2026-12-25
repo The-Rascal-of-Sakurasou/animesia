@@ -327,3 +327,79 @@ main{width:min(100%,1120px);padding-top:56px}
   .progress-panel{border-radius:11px}
   main{padding-top:36px}
 }
+
+
+/* Product UI refinement */
+:root{--accent:#2f6860;--accent-strong:#24564f;--accent-soft:#eaf2ef}
+.sidebar{width:248px;padding:30px 20px 20px}
+.main-column{margin-left:248px}
+.brand{padding-bottom:44px}
+.brand-symbol{width:34px;height:34px;object-fit:contain}
+.sidebar-label{font-size:10px;letter-spacing:.04em;color:#8a9691;padding-left:13px}
+.nav-link{font-size:13px;height:47px;gap:13px}
+.nav-icon{width:19px;height:19px;display:grid;place-items:center;font-size:17px;border-radius:6px}
+.nav-link.is-active .nav-icon{color:#2f6860}
+.topbar{height:66px;padding-inline:clamp(22px,4.5vw,64px)}
+.topbar-search{font-size:11px;min-height:36px}
+.avatar-button{width:34px;height:34px;border:1px solid #dce6e1;background:#eaf2ef;color:#2f6860;font-family:var(--sans);font-weight:650}
+.page-heading{margin-bottom:28px}
+.page-heading h1{font-size:clamp(30px,3.5vw,38px)}
+.page-description{font-size:12px;line-height:1.85}
+.progress-panel{min-height:218px;padding:32px 36px}
+.progress-copy h2{font-size:24px}
+.progress-copy p{font-size:11px;line-height:1.9}
+.text-action,.inline-link{font-size:11px}
+.section-heading{margin-top:40px}
+.section-heading h2{font-size:20px}
+.section-note{font-size:10px}
+.post-feed{gap:12px}
+.post-card{padding:20px 22px;border-color:#e4eae6;box-shadow:0 2px 10px rgba(32,55,48,.025)}
+.post-author{font-size:11px}
+.post-body{font-size:12px;line-height:2}
+.post-work-title{font-size:15px}
+.post-labels span{font-size:9px;padding:4px 8px}
+.post-actions{margin-top:16px;padding-top:12px}
+.post-action{font-size:11px;padding:7px 11px}
+.search-panel,.discover-search{height:52px}
+.search-panel input,.discover-search input{font-size:12px}
+.works-results{gap:10px}
+.work-result{padding:15px 16px}
+.work-result-title{font-size:12px}
+.work-result-meta{font-size:10px}
+.work-room{margin-top:28px;padding-top:28px}
+.work-room-heading h2{font-size:27px}
+.work-progress-card,.composer-card{padding:22px}
+.work-progress-card h3,.composer-card h3{font-size:19px}
+.progress-form label,.post-form label,.auth-form label{font-size:10px}
+.progress-form input,.progress-form select,.post-form input,.post-form select,.post-form textarea,.auth-form input{font-size:12px;padding:10px 11px}
+.button{font-size:11px;padding:9px 16px}
+.discovery-card{padding:25px 26px}
+.discovery-card h2{font-size:21px}
+.discovery-card p{font-size:11px;line-height:1.9}
+.profile-sections span{font-size:10px}
+.profile-sections strong{font-family:var(--sans);font-weight:650;font-size:22px}
+.main-footer{font-size:10px}
+@media(max-width:900px){
+ .sidebar{width:218px}
+ .main-column{margin-left:218px}
+}
+@media(max-width:650px){
+ .sidebar{display:none}
+ .main-column{margin-left:0}
+ .topbar{height:60px;padding-inline:16px}
+ .mobile-brand{display:flex;gap:8px}
+ .mobile-brand .brand-symbol{width:28px;height:28px}
+ .mobile-brand .brand-name{font-size:18px}
+ .page-heading{margin-bottom:22px}
+ .page-heading h1{font-size:32px}
+ .progress-panel{padding:22px 20px;min-height:185px}
+ .progress-copy h2{font-size:20px}
+ .progress-copy p{font-size:10px;max-width:245px}
+ .section-heading{margin-top:32px}
+ .section-heading h2{font-size:17px}
+ .post-card{padding:15px}
+ .post-body{font-size:11px}
+ .work-room-heading h2{font-size:23px}
+ .work-progress-card,.composer-card{padding:15px}
+ .discovery-card{padding:20px}
+}
