@@ -111,6 +111,20 @@ function renderPost(post, workTitle, profile) {
   if (post.spoiler_episode) labels.append(el("span", "post-spoiler", "第" + post.spoiler_episode + "話までの内容"));
   const title = el("div", "post-work-title", workTitle || "作品未設定");
   const body = el("p", "post-body", post.body);
+  let imageLink = null;
+  if (post.image_url) {
+    imageLink = el("a", "post-image-link");
+    imageLink.href = post.image_url;
+    imageLink.target = "_blank";
+    imageLink.rel = "noopener noreferrer";
+    imageLink.setAttribute("aria-label", "投稿画像を別タブで開く");
+    const image = document.createElement("img");
+    image.src = post.image_url;
+    image.alt = workTitle ? workTitle + "に関する投稿画像" : "投稿画像";
+    image.loading = "lazy";
+    image.decoding = "async";
+    imageLink.append(image);
+  }
   const actions = el("div", "post-actions");
   const like = el("button", "post-action", "いいね");
   like.type = "button";
@@ -141,8 +155,47 @@ function renderPost(post, workTitle, profile) {
     remove.addEventListener("click", () => deleteOwnPost(post.id));
     actions.append(remove);
   }
-  card.append(top, title, labels, body, actions, comments);
+  card.append(top, title, labels, body);
+  if (imageLink) card.append(imageLink);
+  card.append(actions, comments);
   return card;
+}
+async function resolvePostImages(posts) {
+  return Promise.all((posts || []).map(async (post) => {
+    if (!post.image_path) return post;
+    const { data, error } = await supabase.storage.from("post-images").createSignedUrl(post.image_path, 3600);
+    if (error) console.warn("Post image access:", error.message);
+    return { ...post, image_url: data?.signedUrl || null };
+  }));
+}
+function preparePostImage(file) {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      const maxSide = 1800;
+      const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const context = canvas.getContext("2d");
+      if (!context) { reject(new Error("画像を処理できませんでした。")); return; }
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob((webpBlob) => {
+        if (webpBlob && webpBlob.type === "image/webp") {
+          resolve({ blob: webpBlob, extension: "webp", contentType: "image/webp" });
+          return;
+        }
+        canvas.toBlob((jpegBlob) => {
+          if (!jpegBlob) { reject(new Error("画像を圧縮できませんでした。")); return; }
+          resolve({ blob: jpegBlob, extension: "jpg", contentType: "image/jpeg" });
+        }, "image/jpeg", 0.84);
+      }, "image/webp", 0.82);
+    };
+    image.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error("画像ファイルを読み込めませんでした。")); };
+    image.src = objectUrl;
+  });
 }
 async function togglePostLike(postId, button) {
   if (!session?.user) { showToast("いいねにはログインが必要です。"); return; }
@@ -256,7 +309,7 @@ async function loadHomeFeed() {
   const target = document.querySelector("#home-feed");
   if (!target) return;
   const {data:posts,error} = await supabase.from("community_posts")
-    .select("id,user_id,anime_work_id,body,created_at,episode_number,spoiler_episode,post_type")
+    .select("id,user_id,anime_work_id,body,created_at,episode_number,spoiler_episode,post_type,image_path")
     .order("created_at",{ascending:false}).limit(30);
   if (error) { replace(target,[el("div","empty-strip","投稿を取得できませんでした。時間をおいて再読み込みしてください。")]); return; }
   if (!posts?.length) {
@@ -264,14 +317,15 @@ async function loadHomeFeed() {
     empty.append(el("span","empty-symbol","◌"),el("h3","","まだ投稿がありません"),el("p","","作品の部屋から感想や考察を投稿すると、ここに表示されます。"));
     replace(target,[empty]); return;
   }
-  const [profiles,works] = await Promise.all([fetchProfiles(posts.map(p=>p.user_id)),fetchWorks(posts.map(p=>p.anime_work_id))]);
-  replace(target,posts.map(post=>renderPost(post,works[String(post.anime_work_id)]?.title_ja,profiles[post.user_id])));
+  const postsWithImages = await resolvePostImages(posts);
+  const [profiles,works] = await Promise.all([fetchProfiles(postsWithImages.map(p=>p.user_id)),fetchWorks(postsWithImages.map(p=>p.anime_work_id))]);
+  replace(target,postsWithImages.map(post=>renderPost(post,works[String(post.anime_work_id)]?.title_ja,profiles[post.user_id])));
 }
 async function loadTheoryFeed() {
   const target = document.querySelector("#theory-feed");
   if (!target) return;
   const {data:posts,error} = await supabase.from("community_posts")
-    .select("id,user_id,anime_work_id,body,created_at,episode_number,spoiler_episode,post_type")
+    .select("id,user_id,anime_work_id,body,created_at,episode_number,spoiler_episode,post_type,image_path")
     .eq("post_type","theory").order("created_at",{ascending:false}).limit(40);
   if (error) { replace(target,[el("div","empty-strip","考察を取得できませんでした。")]); return; }
   if (!posts?.length) {
@@ -279,8 +333,9 @@ async function loadTheoryFeed() {
     empty.append(el("span","empty-symbol","◇"),el("h3","","考察はまだありません"),el("p","","作品の部屋で「考察」を選んで投稿すると、ここに蓄積されます。"));
     replace(target,[empty]); return;
   }
-  const [profiles,works]=await Promise.all([fetchProfiles(posts.map(p=>p.user_id)),fetchWorks(posts.map(p=>p.anime_work_id))]);
-  replace(target,posts.map(post=>renderPost(post,works[String(post.anime_work_id)]?.title_ja,profiles[post.user_id])));
+  const postsWithImages=await resolvePostImages(posts);
+  const [profiles,works]=await Promise.all([fetchProfiles(postsWithImages.map(p=>p.user_id)),fetchWorks(postsWithImages.map(p=>p.anime_work_id))]);
+  replace(target,postsWithImages.map(post=>renderPost(post,works[String(post.anime_work_id)]?.title_ja,profiles[post.user_id])));
 }
 
 async function loadWorks(query = "") {
@@ -337,15 +392,16 @@ async function loadWorkProgress(workId) {
 }
 async function loadWorkPosts(workId) {
   const {data,error}=await supabase.from("community_posts")
-    .select("id,user_id,anime_work_id,body,created_at,episode_number,spoiler_episode,post_type")
+    .select("id,user_id,anime_work_id,body,created_at,episode_number,spoiler_episode,post_type,image_path")
     .eq("anime_work_id",workId).order("created_at",{ascending:false}).limit(60);
   const target=document.querySelector("#work-posts");
   if (!target || !selectedWork || String(selectedWork.id)!==String(workId)) return;
   if (error) {replace(target,[el("div","empty-strip","投稿を読み込めませんでした。")]);return;}
   if (!data?.length) {replace(target,[el("div","empty-strip","この作品の投稿はまだありません。最初の感想を残せます。")]);return;}
-  const profiles=await fetchProfiles(data.map(p=>p.user_id));
+  const postsWithImages=await resolvePostImages(data);
+  const profiles=await fetchProfiles(postsWithImages.map(p=>p.user_id));
   if (!document.querySelector("#work-posts") || !selectedWork || String(selectedWork.id)!==String(workId)) return;
-  replace(target,data.map(post=>renderPost(post,selectedWork.title_ja,profiles[post.user_id])));
+  replace(target,postsWithImages.map(post=>renderPost(post,selectedWork.title_ja,profiles[post.user_id])));
 }
 function renderWorkRoom() {
   const room=document.querySelector("#work-room");
@@ -407,13 +463,45 @@ function renderWorkRoom() {
     const spoilerCheck=document.createElement("input");spoilerCheck.type="checkbox";spoilerCheck.id="post-spoiler-toggle";
     const spoilerText=el("label","","ネタバレを含む");spoilerText.htmlFor=spoilerCheck.id;
     spoilerRow.append(spoilerCheck,spoilerText);
+    const imageField=el("label","image-upload-field","画像を添付（任意）");
+    const imageInput=document.createElement("input");
+    imageInput.type="file";imageInput.accept="image/jpeg,image/png,image/webp";
+    const imageHelp=el("span","image-upload-help","JPEG・PNG・WebP／元画像10MBまで。投稿時に自動で縮小します。");
+    imageField.append(imageInput,imageHelp);
+    const imagePreview=el("div","image-preview");
+    imagePreview.hidden=true;
+    const previewImage=document.createElement("img");
+    previewImage.alt="投稿画像のプレビュー";
+    const removeImage=el("button","post-action","画像を外す");
+    removeImage.type="button";
+    let previewObjectUrl=null;
+    imagePreview.append(previewImage,removeImage);
+    imageInput.addEventListener("change",()=>{
+      if(previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+      previewObjectUrl=null;
+      const file=imageInput.files?.[0];
+      if(!file){imagePreview.hidden=true;return;}
+      if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>10*1024*1024){
+        imageInput.value="";imagePreview.hidden=true;
+        showToast("JPEG・PNG・WebP形式で、10MB以下の画像を選択してください。");
+        return;
+      }
+      previewObjectUrl=URL.createObjectURL(file);
+      previewImage.src=previewObjectUrl;
+      imagePreview.hidden=false;
+    });
+    removeImage.addEventListener("click",()=>{
+      imageInput.value="";imagePreview.hidden=true;
+      if(previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+      previewObjectUrl=null;
+    });
     const spoilerLabel=el("label","spoiler-episode-field","どの話数まで見た人に公開するか");
     const spoilerEpisodeInput=document.createElement("input");spoilerEpisodeInput.type="number";spoilerEpisodeInput.min="1";spoilerEpisodeInput.max=String(selectedWork.episode_count || 999);spoilerEpisodeInput.placeholder="ネタバレの基準話数";spoilerLabel.append(spoilerEpisodeInput);
     spoilerLabel.hidden=true;
     spoilerCheck.addEventListener("change",()=>{spoilerLabel.hidden=!spoilerCheck.checked;spoilerEpisodeInput.required=spoilerCheck.checked;});
     const submit=el("button","button button-primary","投稿する");submit.type="submit";
     const hint=el("p","privacy-note","ネタバレ投稿は、設定した話数まで視聴済みの利用者にだけ表示されます。");
-    form.append(typeLabel,bodyLabel,anchorLabel,spoilerRow,spoilerLabel,submit,hint);
+    form.append(typeLabel,bodyLabel,anchorLabel,imageField,imagePreview,spoilerRow,spoilerLabel,submit,hint);
     form.addEventListener("submit",async(event)=>{
       event.preventDefault();
       const text=body.value.trim();
@@ -423,14 +511,47 @@ function renderWorkRoom() {
       if(episodeNumber!==null && (!Number.isInteger(episodeNumber)||episodeNumber<1)){showToast("関連する話数を確認してください。");return;}
       if(spoilerCheck.checked && (!Number.isInteger(spoilerEpisodeValue)||spoilerEpisodeValue<1)){showToast("ネタバレの基準話数を入力してください。");return;}
       if(selectedWork.episode_count && ((episodeNumber && episodeNumber>selectedWork.episode_count)||(spoilerEpisodeValue && spoilerEpisodeValue>selectedWork.episode_count))){showToast("作品の話数を超えています。");return;}
+      const imageFile=imageInput.files?.[0] || null;
       submit.disabled=true;
-      const {error}=await supabase.from("community_posts").insert({
+      const {data:createdPost,error}=await supabase.from("community_posts").insert({
         user_id:session.user.id,anime_work_id:selectedWork.id,body:text,post_type:type.value,
         episode_number:episodeNumber,spoiler_episode:spoilerEpisodeValue
-      });
+      }).select("id").single();
+      if(error){
+        submit.disabled=false;showToast("投稿できませんでした。");console.error(error);return;
+      }
+      if(imageFile){
+        try {
+          const prepared=await preparePostImage(imageFile);
+          if(prepared.blob.size>5*1024*1024) throw new Error("圧縮後の画像が5MBを超えています。別の画像を選択してください。");
+          const path=createdPost.id+"/"+session.user.id+"/"+crypto.randomUUID()+"."+prepared.extension;
+          const {error:uploadError}=await supabase.storage.from("post-images").upload(path,prepared.blob,{
+            contentType:prepared.contentType,cacheControl:"3600",upsert:false
+          });
+          if(uploadError) throw uploadError;
+          const {error:updateError}=await supabase.from("community_posts").update({image_path:path})
+            .eq("id",createdPost.id).eq("user_id",session.user.id);
+          if(updateError){
+            await supabase.storage.from("post-images").remove([path]);
+            throw updateError;
+          }
+        } catch(uploadError) {
+          await supabase.from("community_posts").update({deleted_at:new Date().toISOString()})
+            .eq("id",createdPost.id).eq("user_id",session.user.id);
+          submit.disabled=false;
+          imageInput.value="";imagePreview.hidden=true;
+          if(previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+          previewObjectUrl=null;
+          showToast("画像を添付できませんでした。投稿は公開していません。");
+          console.error(uploadError);
+          return;
+        }
+      }
       submit.disabled=false;
-      if(error){showToast("投稿できませんでした。");console.error(error);return;}
-      body.value="";anchor.value="";spoilerCheck.checked=false;spoilerLabel.hidden=true;spoilerEpisodeInput.value="";spoilerEpisodeInput.required=false;
+      body.value="";anchor.value="";imageInput.value="";imagePreview.hidden=true;
+      if(previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+      previewObjectUrl=null;
+      spoilerCheck.checked=false;spoilerLabel.hidden=true;spoilerEpisodeInput.value="";spoilerEpisodeInput.required=false;
       showToast("投稿しました。");
       await loadWorkPosts(selectedWork.id);loadHomeFeed();loadTheoryFeed();
     });
@@ -624,7 +745,7 @@ async function runDiscovery(query) {
   if(!term){replace(target,[]);return;}
   const [workResult,postResult]=await Promise.all([
     supabase.from("anime_works").select("id,title_ja,release_year,format").eq("is_active",true).ilike("title_ja","%"+term+"%").limit(12),
-    supabase.from("community_posts").select("id,user_id,anime_work_id,body,created_at,episode_number,spoiler_episode,post_type").ilike("body","%"+term+"%").order("created_at",{ascending:false}).limit(12)
+    supabase.from("community_posts").select("id,user_id,anime_work_id,body,created_at,episode_number,spoiler_episode,post_type,image_path").ilike("body","%"+term+"%").order("created_at",{ascending:false}).limit(12)
   ]);
   const wrap=el("div","discovery-results-wrap");
   wrap.append(el("h2","","作品"));
